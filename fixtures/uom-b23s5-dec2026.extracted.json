@@ -1,0 +1,564 @@
+{
+  "documentTitle": "Faculty of Information Technology — BScHons (IT), BScHons (IT&M) and BScHons (AI) — Exam Timetable: B23S5",
+  "institution": "University of Moratuwa",
+  "examPeriodLabel": "B23S5",
+  "programmes": [
+    "BScHons (IT)",
+    "BScHons (IT&M)",
+    "BScHons (AI)",
+    "BScHons (IT) -old",
+    "BScHons (IT&M) -old",
+    "BScHons (AI) -Batch 2021"
+  ],
+  "dateFormatDetected": "dd/mm/yyyy",
+  "timezoneGuess": "Asia/Colombo",
+  "rows": [
+    {
+      "date": "2026-12-28",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "CM3311",
+      "courseName": "Artificial Intelligence",
+      "programmes": [
+        {
+          "name": "BScHons (IT)",
+          "studentCount": 284
+        },
+        {
+          "name": "BScHons (IT&M)",
+          "studentCount": 160
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2026-12-28",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "CM3710",
+      "courseName": "Artificial Neural Networks",
+      "programmes": [
+        {
+          "name": "BScHons (AI)",
+          "studentCount": 47
+        },
+        {
+          "name": "BScHons (AI) -Batch 2021",
+          "studentCount": 2
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2026-12-30",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "IN3510",
+      "courseName": "Wireless Communication & Mobile Networks",
+      "programmes": [
+        {
+          "name": "BScHons (IT)",
+          "studentCount": 202
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2026-12-30",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "IN3530",
+      "courseName": "Data Communication & Computer Networks",
+      "programmes": [
+        {
+          "name": "BScHons (IT&M)",
+          "studentCount": 135
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2026-12-30",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "CM3810",
+      "courseName": "Fuzzy Logic",
+      "programmes": [
+        {
+          "name": "BScHons (AI)",
+          "studentCount": 49
+        },
+        {
+          "name": "BScHons (AI) -Batch 2021",
+          "studentCount": 4
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-01",
+      "startTime": "13:00",
+      "endTime": "16:00",
+      "courseCode": "IS3610",
+      "courseName": "Management Information Systems",
+      "programmes": [
+        {
+          "name": "BScHons (IT)",
+          "studentCount": 245
+        },
+        {
+          "name": "BScHons (IT&M)",
+          "studentCount": 118
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-01",
+      "startTime": "13:00",
+      "endTime": "16:00",
+      "courseCode": "CM3640",
+      "courseName": "Artificial Cognitive Systems",
+      "programmes": [
+        {
+          "name": "BScHons (AI)",
+          "studentCount": 15
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-04",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "CM3211",
+      "courseName": "Automata Theory",
+      "programmes": [
+        {
+          "name": "BScHons (IT)",
+          "studentCount": 272
+        },
+        {
+          "name": "BScHons (IT&M)",
+          "studentCount": 132
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-04",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "CM3230",
+      "courseName": "Automata Theory",
+      "programmes": [
+        {
+          "name": "BScHons (AI)",
+          "studentCount": 47
+        },
+        {
+          "name": "BScHons (AI) -Batch 2021",
+          "studentCount": 2
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-05",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "IN3320",
+      "courseName": "Embedded Systems",
+      "programmes": [
+        {
+          "name": "BScHons (IT)",
+          "studentCount": 29
+        },
+        {
+          "name": "BScHons (IT&M)",
+          "studentCount": 4
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-05",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "IS3520",
+      "courseName": "Fundamentals of Behavioural Science",
+      "programmes": [
+        {
+          "name": "BScHons (IT&M)",
+          "studentCount": 9
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-05",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "CM3430",
+      "courseName": "Computational Statistics",
+      "programmes": [
+        {
+          "name": "BScHons (AI)",
+          "studentCount": 36
+        },
+        {
+          "name": "BScHons (AI) -Batch 2021",
+          "studentCount": 2
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-07",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "IN3101",
+      "courseName": "Enterprise Application Development",
+      "programmes": [
+        {
+          "name": "BScHons (IT)",
+          "studentCount": 242
+        },
+        {
+          "name": "BScHons (IT&M)",
+          "studentCount": 109
+        },
+        {
+          "name": "BScHons (AI)",
+          "studentCount": 3
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-08",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "IN3210",
+      "courseName": "Mobile Applications Development",
+      "programmes": [
+        {
+          "name": "BScHons (IT)",
+          "studentCount": 144
+        },
+        {
+          "name": "BScHons (IT&M)",
+          "studentCount": 5
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-08",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "IS3510",
+      "courseName": "Fundamentals of Behavioural Genetics",
+      "programmes": [
+        {
+          "name": "BScHons (IT&M)",
+          "studentCount": 5
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-08",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "CM3630",
+      "courseName": "Multi Agent System",
+      "programmes": [
+        {
+          "name": "BScHons (AI)",
+          "studentCount": 50
+        },
+        {
+          "name": "BScHons (AI) -Batch 2021",
+          "studentCount": 4
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-11",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "IN3111",
+      "courseName": "Network programming",
+      "programmes": [
+        {
+          "name": "BScHons (IT)",
+          "studentCount": 266
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-11",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "IN3311",
+      "courseName": "Operating Systems",
+      "programmes": [
+        {
+          "name": "BScHons (IT&M)",
+          "studentCount": 116
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-11",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "CM3610",
+      "courseName": "Expert Systems",
+      "programmes": [
+        {
+          "name": "BScHons (AI)",
+          "studentCount": 50
+        },
+        {
+          "name": "BScHons (AI) -Batch 2021",
+          "studentCount": 3
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-12",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "CM3131",
+      "courseName": "Applied Numerical Methods",
+      "programmes": [
+        {
+          "name": "BScHons (IT)",
+          "studentCount": 110
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-12",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "IS3700",
+      "courseName": "IT Project Management",
+      "programmes": [
+        {
+          "name": "BScHons (IT&M)",
+          "studentCount": 134
+        },
+        {
+          "name": "BScHons (AI)",
+          "studentCount": 54
+        },
+        {
+          "name": "BScHons (AI) -Batch 2021",
+          "studentCount": 3
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-13",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "IS3120",
+      "courseName": "Organizational Behaviour",
+      "programmes": [
+        {
+          "name": "BScHons (IT&M)",
+          "studentCount": 17
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-13",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "IS3200",
+      "courseName": "Digital Business Management",
+      "programmes": [
+        {
+          "name": "BScHons (IT&M)",
+          "studentCount": 83
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-13",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "CM3720",
+      "courseName": "Machine Learning",
+      "programmes": [
+        {
+          "name": "BScHons (AI)",
+          "studentCount": 51
+        },
+        {
+          "name": "BScHons (AI) -Batch 2021",
+          "studentCount": 2
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-14",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "IN3700",
+      "courseName": "Human Computer Interaction",
+      "programmes": [
+        {
+          "name": "BScHons (IT)",
+          "studentCount": 245
+        },
+        {
+          "name": "BScHons (IT&M)",
+          "studentCount": 5
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-14",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "IN4710",
+      "courseName": "Human Computer Interaction",
+      "programmes": [
+        {
+          "name": "BScHons (IT&M) -old",
+          "studentCount": 1
+        }
+      ],
+      "venue": null,
+      "confidence": 0.85,
+      "issues": [
+        "small count; programme column uncertain"
+      ]
+    },
+    {
+      "date": "2027-01-14",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "IS3130",
+      "courseName": "Strategic Management",
+      "programmes": [
+        {
+          "name": "BScHons (IT&M)",
+          "studentCount": 6
+        }
+      ],
+      "venue": null,
+      "confidence": 0.97,
+      "issues": []
+    },
+    {
+      "date": "2027-01-14",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "IN2321",
+      "courseName": "Computer Architecture",
+      "programmes": [
+        {
+          "name": "BScHons (AI)",
+          "studentCount": 48
+        },
+        {
+          "name": "BScHons (AI) -Batch 2021",
+          "studentCount": 1
+        }
+      ],
+      "venue": null,
+      "confidence": 0.85,
+      "issues": [
+        "small count; programme column uncertain"
+      ]
+    },
+    {
+      "date": "2027-01-14",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "IS3230",
+      "courseName": "Social Aspects of IT",
+      "programmes": [
+        {
+          "name": "BScHons (IT) -old",
+          "studentCount": 1
+        }
+      ],
+      "venue": null,
+      "confidence": 0.85,
+      "issues": [
+        "small count; programme column uncertain"
+      ]
+    }
+  ],
+  "warnings": [
+    "Scanned document (no text layer).",
+    "Hall allocation columns are per programme block, not per course row; venue left null."
+  ],
+  "_fixtureNote": "Hand-transcribed from TT-B23S5-Dec2026_v3 (30-Nov-2026). Row totals checked against the Total column. Programme column placement for the three single-student rows on 14/01/2027 is a best reading of the scan — verify."
+}

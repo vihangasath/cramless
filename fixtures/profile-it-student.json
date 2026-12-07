@@ -1,0 +1,177 @@
+{
+  "_fixtureNote": "Example IT student. Credits, sizes, coverage, difficulty and stances are PLACEHOLDERS for testing — not official module credits.",
+  "programme": "BScHons (IT)",
+  "selectedCourseCodes": [
+    "CM3311",
+    "IN3510",
+    "IS3610",
+    "CM3211",
+    "IN3101",
+    "IN3210",
+    "IN3111",
+    "CM3131",
+    "IN3700"
+  ],
+  "profile": {
+    "timezone": "Asia/Colombo",
+    "planStart": "2026-12-07",
+    "wakeTime": "06:30",
+    "sleepTime": "23:00",
+    "chronotype": "neutral",
+    "normalMaxHours": 8,
+    "crunchMaxHours": 10,
+    "crunchWindowDays": 7,
+    "blockStyle": "deep-50-10",
+    "mealTimes": [
+      {
+        "start": "12:30",
+        "minutes": 45
+      },
+      {
+        "start": "19:30",
+        "minutes": 45
+      }
+    ],
+    "commitments": [],
+    "weeklyRestHalfDay": true,
+    "restWeekday": 0,
+    "bufferRatio": 0.12
+  },
+  "modules": [
+    {
+      "id": "m1",
+      "code": "CM3311",
+      "name": "Artificial Intelligence",
+      "credits": 3,
+      "type": "mixed",
+      "size": {
+        "lectureCount": 12,
+        "pastPapersAvailable": 3
+      },
+      "coverage": 3,
+      "difficulty": 6,
+      "stance": "solid",
+      "colorIndex": 0
+    },
+    {
+      "id": "m2",
+      "code": "IN3510",
+      "name": "Wireless Communication & Mobile Networks",
+      "credits": 3,
+      "type": "theory",
+      "size": {
+        "lectureCount": 12,
+        "pastPapersAvailable": 3
+      },
+      "coverage": 2,
+      "difficulty": 5,
+      "stance": "solid",
+      "colorIndex": 1
+    },
+    {
+      "id": "m3",
+      "code": "IS3610",
+      "name": "Management Information Systems",
+      "credits": 2,
+      "type": "theory",
+      "size": {
+        "lectureCount": 10,
+        "pastPapersAvailable": 2
+      },
+      "coverage": 3,
+      "difficulty": 3,
+      "stance": "pass",
+      "colorIndex": 2
+    },
+    {
+      "id": "m4",
+      "code": "CM3211",
+      "name": "Automata Theory",
+      "credits": 3,
+      "type": "math",
+      "size": {
+        "lectureCount": 12,
+        "pastPapersAvailable": 3
+      },
+      "coverage": 2,
+      "difficulty": 8,
+      "stance": "solid",
+      "colorIndex": 3
+    },
+    {
+      "id": "m5",
+      "code": "IN3101",
+      "name": "Enterprise Application Development",
+      "credits": 3,
+      "type": "programming",
+      "size": {
+        "lectureCount": 12,
+        "pastPapersAvailable": 2
+      },
+      "coverage": 4,
+      "difficulty": 5,
+      "stance": "ace",
+      "colorIndex": 4
+    },
+    {
+      "id": "m6",
+      "code": "IN3210",
+      "name": "Mobile Applications Development",
+      "credits": 3,
+      "type": "programming",
+      "size": {
+        "lectureCount": 10,
+        "pastPapersAvailable": 2
+      },
+      "coverage": 5,
+      "difficulty": 4,
+      "stance": "solid",
+      "colorIndex": 5
+    },
+    {
+      "id": "m7",
+      "code": "IN3111",
+      "name": "Network programming",
+      "credits": 3,
+      "type": "programming",
+      "size": {
+        "lectureCount": 12,
+        "pastPapersAvailable": 3
+      },
+      "coverage": 3,
+      "difficulty": 6,
+      "stance": "solid",
+      "colorIndex": 6
+    },
+    {
+      "id": "m8",
+      "code": "CM3131",
+      "name": "Applied Numerical Methods",
+      "credits": 2,
+      "type": "math",
+      "size": {
+        "lectureCount": 10,
+        "pastPapersAvailable": 3
+      },
+      "coverage": 2,
+      "difficulty": 7,
+      "stance": "pass",
+      "colorIndex": 7
+    },
+    {
+      "id": "m9",
+      "code": "IN3700",
+      "name": "Human Computer Interaction",
+      "credits": 3,
+      "type": "practical",
+      "size": {
+        "lectureCount": 12,
+        "pastPapersAvailable": 3
+      },
+      "coverage": 4,
+      "difficulty": 3,
+      "stance": "solid",
+      "colorIndex": 8
+    }
+  ]
+}

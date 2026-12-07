@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cramless — Palette Preview</title>
+<style>
+:root{--radius:14px;font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);transition:background .2s,color .2s}
+.wrap{max-width:1200px;margin:0 auto;padding:24px}
+h1,h2,h3{font-family:"Plus Jakarta Sans",var(--font,inherit);margin:0}
+h1{font-size:26px} h2{font-size:18px;margin-bottom:12px} h3{font-size:15px}
+.muted{color:var(--text-muted)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 24px}
+button{font:inherit;cursor:pointer}
+.chip{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 12px;border-radius:999px;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.chip:focus-visible,.btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.meta{margin:-8px 0 20px;font-size:14px}
+.grid{display:grid;gap:16px}
+.g12{grid-template-columns:2fr 1fr}
+@media(max-width:860px){.g12{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.sw{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface)}
+.sw div:first-child{height:44px}
+.sw div:last-child{padding:6px 8px;font-size:11px;line-height:1.35}
+code{font-family:ui-monospace,monospace;font-size:11px}
+.runway{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px}
+.gate{min-width:118px;white-space:nowrap;border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--surface);position:relative}
+.gate .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
+.gate .fill{height:6px;border-radius:6px;background:var(--surface-2);margin-top:8px;overflow:hidden}
+.gate .fill i{display:block;height:100%}
+.now{border-left:6px solid var(--m);background:color-mix(in oklab,var(--m) 10%,var(--surface))}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:600}
+.btn.primary{background:var(--primary);color:var(--on-primary)}
+.btn.primary:hover{background:var(--primary-hover)}
+.btn.secondary{background:var(--surface-2);color:var(--text)}
+.btn.accent{background:var(--accent);color:var(--on-accent)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tl{display:flex;flex-direction:column;gap:8px}
+.tl .t{font-variant-numeric:tabular-nums;font-size:13px;color:var(--text-muted);width:48px;flex:none}
+.block{--m:#888;flex:1;padding:10px 12px;border-radius:10px;background:color-mix(in oklab,var(--m) 14%,var(--surface));border-left:4px solid var(--m);font-size:14px}
+.block small{display:block;color:var(--text-muted);font-size:12px;margin-top:2px}
+.block[data-type=practice]{background-image:repeating-linear-gradient(135deg,color-mix(in oklab,var(--m) 12%,transparent) 0 6px,transparent 6px 12px)}
+.block[data-type=review]{background:var(--surface);border:1.5px dashed var(--m);border-left:4px solid var(--m)}
+.block[data-type=mock]{box-shadow:inset 0 0 0 2px var(--m)}
+.block[data-type=final]{background:linear-gradient(135deg,color-mix(in oklab,var(--m) 24%,var(--surface)),color-mix(in oklab,var(--m) 8%,var(--surface)))}
+.block[data-type=buffer]{--m:var(--text-muted);background:repeating-linear-gradient(45deg,var(--surface-2) 0 8px,var(--surface) 8px 16px)}
+.brk{font-size:12px;color:var(--text-muted);padding-left:58px}
+.rings{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center;font-size:12px}
+.sem{display:flex;gap:8px;flex-wrap:wrap}
+.pill{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid currentColor}
+.gauge text{fill:var(--text)}
+.banner{border:1px solid color-mix(in oklab,var(--warning) 45%,var(--border));background:color-mix(in oklab,var(--warning) 10%,var(--surface));border-radius:12px;padding:12px 14px;font-size:14px}
+footer{margin-top:28px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Cramless — palette preview</h1>
+  <p class="muted">Switch palette and mode. All palettes share the module color scale and session-type styles. Fonts fall back to your system font here.</p>
+  <div class="bar" role="toolbar" aria-label="Palette">
+    <span id="palBtns" class="row"></span>
+    <span style="flex:1"></span>
+    <button class="chip" id="mode" aria-pressed="false">🌙 Dark mode</button>
+  </div>
+  <p class="meta muted" id="palMeta"></p>
+
+  <div class="card" style="margin-bottom:16px">
+    <h2>Exam runway</h2>
+    <div class="runway" id="runway"></div>
+  </div>
+
+  <div class="banner" style="margin-bottom:16px">A few sessions didn't happen yesterday — I can fit them in without touching your revision days. <button class="btn secondary" style="padding:6px 10px;margin-left:8px">Show me</button></div>
+
+  <div class="grid g12">
+    <div class="grid">
+      <div class="card now" id="nowCard"></div>
+      <div class="card"><h2>Today · Mon 14 Dec</h2><div class="tl" id="tl"></div></div>
+    </div>
+    <div class="grid">
+      <div class="card"><h2>Plan health</h2>
+        <svg class="gauge" viewBox="0 0 200 132" width="100%" role="img" aria-label="Plan health: Tight, 1.5 hours to catch up">
+          <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="var(--surface-2)" stroke-width="16" stroke-linecap="round"/>
+          <path d="M20 100 A80 80 0 0 1 150 40" fill="none" stroke="var(--warning)" stroke-width="16" stroke-linecap="round"/>
+          <text x="100" y="92" text-anchor="middle" font-size="18" font-weight="700">Tight</text>
+          <text x="100" y="128" text-anchor="middle" font-size="11" style="fill:var(--text-muted)">1.5 h to catch up · buffer covers it</text>
+        </svg>
+      </div>
+      <div class="card"><h2>Readiness</h2><div class="rings" id="rings"></div></div>
+      <div class="card"><h2>Buttons & status</h2>
+        <div class="row" style="margin-bottom:12px"><button class="btn primary">Start session</button><button class="btn secondary">Skip</button><button class="btn accent">Export</button></div>
+        <div class="sem" id="sem"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px"><h2>Palette tokens</h2><div class="swatches" id="sw"></div></div>
+  <div class="card" style="margin-top:16px"><h2>Module colors</h2><div class="swatches" id="msw"></div></div>
+  <footer class="muted">Generated from design/tokens.reference.css values. Contrast for text pairs ≥ 4.5:1 (WCAG AA).</footer>
+</div>
+<script>
+const D = {"pal": {"focus-indigo": {"name": "A \u2014 Focus Indigo", "inspo": "Linear, Quizlet", "mood": "Calm, precise, 'serious productivity'. Dark mode feels premium.", "light": {"bg": "#F6F7FB", "surface": "#FFFFFF", "surface-2": "#EEF0F8", "border": "#DCDFEB", "text": "#171A2B", "text-muted": "#565B73", "primary": "#4F5BD5", "primary-hover": "#4350C4", "on-primary": "#FFFFFF", "accent": "#0B7F75", "on-accent": "#FFFFFF"}, "dark": {"bg": "#0B0C12", "surface": "#14161F", "surface-2": "#1C1F2B", "border": "#2A2E3D", "text": "#ECEDF5", "text-muted": "#9AA0B8", "primary": "#8790FF", "primary-hover": "#9DA4FF", "on-primary": "#0B0C12", "accent": "#3FD3C3", "on-accent": "#0B0C12"}}, "fresh-growth": {"name": "B \u2014 Fresh Growth", "inspo": "Duolingo", "mood": "Playful, energetic, motivating; great for streaks & gamification.", "light": {"bg": "#F7FBF3", "surface": "#FFFFFF", "surface-2": "#EDF6E5", "border": "#D7E6CC", "text": "#1C2718", "text-muted": "#526049", "primary": "#2D7F18", "primary-hover": "#266D14", "on-primary": "#FFFFFF", "accent": "#1474B8", "on-accent": "#FFFFFF"}, "dark": {"bg": "#0E140D", "surface": "#162016", "surface-2": "#1E2A1D", "border": "#2C3B2A", "text": "#EAF3E4", "text-muted": "#9DB096", "primary": "#72D63C", "primary-hover": "#86E052", "on-primary": "#0E140D", "accent": "#4CB8FF", "on-accent": "#0E140D"}}, "warm-calm": {"name": "C \u2014 Warm Calm", "inspo": "Headspace, Todoist", "mood": "Friendly, soothing, anti-anxiety. Warm paper backgrounds.", "light": {"bg": "#FFF8F0", "surface": "#FFFFFF", "surface-2": "#FCEEDD", "border": "#EEDDC8", "text": "#2D2A26", "text-muted": "#665D54", "primary": "#B9501A", "primary-hover": "#A14515", "on-primary": "#FFFFFF", "accent": "#2F62C9", "on-accent": "#FFFFFF"}, "dark": {"bg": "#1A1714", "surface": "#24201C", "surface-2": "#2E2924", "border": "#3D362F", "text": "#F6EEE6", "text-muted": "#B8AA9C", "primary": "#FF9A5C", "primary-hover": "#FFAD7A", "on-primary": "#1A1714", "accent": "#8FB1FF", "on-accent": "#1A1714"}}, "paper-minimal": {"name": "D \u2014 Paper Minimal", "inspo": "Notion", "mood": "Content-first, monochrome UI; module colors provide all the color.", "light": {"bg": "#FFFFFF", "surface": "#FFFFFF", "surface-2": "#F6F5F4", "border": "#E9E7E4", "text": "#37352F", "text-muted": "#6F6E69", "primary": "#2F2E2B", "primary-hover": "#45433F", "on-primary": "#FFFFFF", "accent": "#1F6FC5", "on-accent": "#FFFFFF"}, "dark": {"bg": "#191919", "surface": "#202020", "surface-2": "#2A2A2A", "border": "#363636", "text": "#E6E5E3", "text-muted": "#9B9A97", "primary": "#E6E5E3", "primary-hover": "#FFFFFF", "on-primary": "#191919", "accent": "#5AA9FF", "on-accent": "#191919"}}, "night-owl": {"name": "E \u2014 Night Owl", "inspo": "Original (dark-first for late-night study)", "mood": "Low-glare navy with mint; easy on eyes at 1 a.m.", "light": {"bg": "#F4F7FC", "surface": "#FFFFFF", "surface-2": "#E9EFF8", "border": "#D3DCEB", "text": "#0F1A2E", "text-muted": "#4E5C77", "primary": "#0B7D68", "primary-hover": "#096B59", "on-primary": "#FFFFFF", "accent": "#B45309", "on-accent": "#FFFFFF"}, "dark": {"bg": "#0A1020", "surface": "#111A2E", "surface-2": "#18233B", "border": "#26324D", "text": "#E8EEFA", "text-muted": "#95A3C0", "primary": "#4FE3C1", "primary-hover": "#72EACE", "on-primary": "#06231C", "accent": "#FFB86B", "on-accent": "#1F1300"}}, "ocean-coral": {"name": "F \u2014 Ocean & Coral", "inspo": "Original (coastal: teal sea, coral, sand)", "mood": "Fresh, local, optimistic; distinct from big brands.", "light": {"bg": "#FAF7F2", "surface": "#FFFFFF", "surface-2": "#F1ECE3", "border": "#E3DBCE", "text": "#1E2A2A", "text-muted": "#556463", "primary": "#0F766E", "primary-hover": "#0C645D", "on-primary": "#FFFFFF", "accent": "#C2412D", "on-accent": "#FFFFFF"}, "dark": {"bg": "#0B1514", "surface": "#12201F", "surface-2": "#1A2B2A", "border": "#28403E", "text": "#E7F2F0", "text-muted": "#97ADAA", "primary": "#2DD4BF", "primary-hover": "#5EEAD4", "on-primary": "#042F2B", "accent": "#FF8A75", "on-accent": "#2A0A04"}}}, "sem": {"light": {"success": "#15803D", "warning": "#B45309", "danger": "#C53030", "info": "#1D4ED8"}, "dark": {"success": "#4ADE80", "warning": "#FBBF24", "danger": "#F87171", "info": "#60A5FA"}}, "mods": [{"name": "Indigo", "light": "#5B6CFF", "dark": "#8C98FF"}, {"name": "Teal", "light": "#0D9488", "dark": "#2DD4BF"}, {"name": "Amber", "light": "#D97706", "dark": "#FBBF24"}, {"name": "Rose", "light": "#E11D48", "dark": "#FB7185"}, {"name": "Violet", "light": "#7C3AED", "dark": "#A78BFA"}, {"name": "Sky", "light": "#0284C7", "dark": "#38BDF8"}, {"name": "Lime", "light": "#65A30D", "dark": "#A3E635"}, {"name": "Orange", "light": "#EA580C", "dark": "#FB923C"}, {"name": "Fuchsia", "light": "#C026D3", "dark": "#E879F9"}, {"name": "Emerald", "light": "#059669", "dark": "#34D399"}, {"name": "Slate", "light": "#475569", "dark": "#94A3B8"}, {"name": "Gold", "light": "#A16207", "dark": "#FACC15"}]};
+const exams=[["CM3311","AI","28 Dec",14,.62],["IN3510","Wireless","30 Dec",16,.48],["IS3610","MIS","1 Jan",18,.55],["CM3211","Automata","4 Jan",21,.30],["IN3101","Enterprise App","7 Jan",24,.40],["IN3210","Mobile App","8 Jan",25,.35],["IN3111","Net Prog","11 Jan",28,.22],["CM3131","Num. Methods","12 Jan",29,.18],["IN3700","HCI","14 Jan",31,.27]];
+const tl=[["08:00","review",0,"Review · Artificial Intelligence","Blank-page recall: search algorithms","30 min"],
+ ["08:40","learn",3,"Learn · Automata Theory","Pumping lemma (Lecture 7)","90 min"],["brk","10 min break"],
+ ["10:20","practice",6,"Practice · Network Programming","Socket exercises from Tutorial 4","90 min"],["brk","Lunch 12:30–13:15"],
+ ["13:15","review",1,"Review · Wireless Communication","Flashcards: modulation schemes","30 min"],
+ ["14:00","mock",2,"Mock exam · Management Information Systems","2024 paper, timed","3 h"],
+ ["17:15","buffer",null,"Flex time","Catch up or rest","45 min"],
+ ["18:15","final",0,"Final revision · Artificial Intelligence","Weak topics from mock","60 min"]];
+let pal="focus-indigo", dark=false;
+const root=document.documentElement;
+function mc(i){return dark?D.mods[i].dark:D.mods[i].light}
+function apply(){
+  const p=D.pal[pal], t=dark?p.dark:p.light;
+  for(const [k,v] of Object.entries(t)) root.style.setProperty("--"+k,v);
+  for(const [k,v] of Object.entries(D.sem[dark?"dark":"light"])) root.style.setProperty("--"+k,v);
+  root.dataset.theme=dark?"dark":"light";
+  document.getElementById("palMeta").textContent=p.name+" — inspired by "+p.inspo+". "+p.mood;
+  document.querySelectorAll("#palBtns .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===pal));
+  const m=document.getElementById("mode"); m.setAttribute("aria-pressed",dark); m.textContent=dark?"☀️ Light mode":"🌙 Dark mode";
+  document.getElementById("runway").innerHTML=exams.map((e,i)=>`<div class="gate"><div><span class="dot" style="background:${mc(i)}"></span><b>${e[0]}</b></div><div class="muted" style="font-size:12px">${e[1]}</div><div style="font-size:13px;margin-top:4px;font-variant-numeric:tabular-nums">in ${e[3]} d · ${e[2]}</div><div class="fill"><i style="width:${e[4]*100}%;background:${mc(i)}"></i></div></div>`).join("");
+  const nc=document.getElementById("nowCard"); nc.style.setProperty("--m",mc(3));
+  nc.innerHTML=`<div class="muted" style="font-size:13px">NOW · 08:40–10:10 · 📖 Learn</div><h3 style="font-size:20px;margin:6px 0">Automata Theory — Pumping lemma (Lecture 7)</h3><p class="muted" style="margin:0 0 12px">Goal: prove 2 languages are not regular without looking at notes. Tip: close the notes after each section and write what you remember.</p><div class="row"><button class="btn primary">▶ Start focus</button><button class="btn secondary">Done</button><span class="muted" style="font-size:13px">Why this? Exam in 21 days · hard material at your best time</span></div>`;
+  document.getElementById("tl").innerHTML=tl.map(r=>r[0]==="brk"?`<div class="brk">${r[1]}</div>`:`<div class="row" style="flex-wrap:nowrap"><span class="t">${r[0]}</span><div class="block" data-type="${r[1]}" style="${r[2]===null?"":"--m:"+mc(r[2])}"><b>${r[3]}</b><small>${r[4]} · ${r[5]}</small></div></div>`).join("");
+  document.getElementById("rings").innerHTML=exams.slice(0,6).map((e,i)=>{const C=2*Math.PI*18,c2=2*Math.PI*12;return `<div><svg width="56" height="56" viewBox="0 0 48 48" role="img" aria-label="${e[1]} ${Math.round(e[4]*100)} percent"><circle cx="24" cy="24" r="18" fill="none" stroke="var(--surface-2)" stroke-width="5"/><circle cx="24" cy="24" r="18" fill="none" stroke="${mc(i)}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C*e[4]} ${C}" transform="rotate(-90 24 24)"/><circle cx="24" cy="24" r="12" fill="none" stroke="var(--surface-2)" stroke-width="3"/><circle cx="24" cy="24" r="12" fill="none" stroke="${mc(i)}" stroke-opacity=".55" stroke-width="3" stroke-dasharray="${c2*Math.min(1,e[4]+.15)} ${c2}" transform="rotate(-90 24 24)"/></svg><div>${e[0]}</div></div>`}).join("");
+  document.getElementById("sem").innerHTML=[["success","On track"],["warning","Tight"],["danger","Exam clash"],["info","New tip"]].map(([k,l])=>`<span class="pill" style="color:var(--${k})">${l}</span>`).join("");
+  document.getElementById("sw").innerHTML=Object.entries(t).map(([k,v])=>`<div class="sw"><div style="background:${v}"></div><div><b>--${k}</b><br><code>${v}</code></div></div>`).join("");
+  document.getElementById("msw").innerHTML=D.mods.map((m,i)=>`<div class="sw"><div style="background:${dark?m.dark:m.light}"></div><div><b>${i} ${m.name}</b><br><code>${dark?m.dark:m.light}</code></div></div>`).join("");
+}
+document.getElementById("palBtns").innerHTML=Object.entries(D.pal).map(([k,p])=>`<button class="chip" data-k="${k}">${p.name}</button>`).join("");
+document.getElementById("palBtns").addEventListener("click",e=>{const b=e.target.closest("button");if(b){pal=b.dataset.k;apply()}});
+document.getElementById("mode").addEventListener("click",()=>{dark=!dark;apply()});
+if(matchMedia("(prefers-color-scheme: dark)").matches) dark=true;
+apply();
+</script>
+</body>
+</html>
