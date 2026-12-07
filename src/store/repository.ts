@@ -1,5 +1,5 @@
 import { del, get, set } from "idb-keyval";
-import { PlanDocumentSchema, type PlanDocument } from "@/schemas";
+import { PlanDocumentSchema, type AuthUser, type PlanDocument } from "@/schemas";
 import type { DraftRow } from "@/lib/exams";
 
 export interface Settings {
@@ -17,36 +17,102 @@ export interface Snapshot {
   settings: Settings;
 }
 
-/** Swap this for a SupabaseRepository later (docs/02 §2). */
 export interface PlanRepository {
   load(): Promise<Snapshot | null>;
   save(s: Snapshot): Promise<void>;
   clear(): Promise<void>;
 }
 
-const KEY = "cramless:snapshot:v1";
+const KEY_PREFIX = "cramless:snapshot:v1";
 
-export const indexedDbRepository: PlanRepository = {
-  async load() {
-    try {
-      const raw = (await get(KEY)) as Snapshot | undefined;
-      if (!raw || typeof raw !== "object" || raw.version !== 1) return null;
-      if (raw.doc != null) {
-        const parsed = PlanDocumentSchema.safeParse({ schemaVersion: 1, ...raw.doc });
-        if (!parsed.success) return { ...raw, doc: null };
-        const d = parsed.data;
-        return { ...raw, doc: { profile: d.profile, modules: d.modules, exams: d.exams, plan: d.plan, checkIns: d.checkIns, closedDates: d.closedDates, history: d.history } };
+function sanitizeSnapshot(raw: Snapshot | undefined): Snapshot | null {
+  if (!raw || typeof raw !== "object" || raw.version !== 1) return null;
+  if (raw.doc != null) {
+    const parsed = PlanDocumentSchema.safeParse({ schemaVersion: 1, ...raw.doc });
+    if (!parsed.success) return { ...raw, doc: null };
+    const d = parsed.data;
+    return {
+      ...raw,
+      doc: {
+        profile: d.profile,
+        modules: d.modules,
+        exams: d.exams,
+        plan: d.plan,
+        checkIns: d.checkIns,
+        closedDates: d.closedDates,
+        history: d.history,
+      },
+    };
+  }
+  return raw;
+}
+
+export function userScopedRepository(userId?: string): PlanRepository {
+  const key = userId ? `${KEY_PREFIX}:${userId}` : KEY_PREFIX;
+  return {
+    async load() {
+      try {
+        const raw = (await get(key)) as Snapshot | undefined;
+        return sanitizeSnapshot(raw);
+      } catch {
+        return null;
       }
-      return raw;
-    } catch { return null; }
-  },
-  async save(s) {
-    try { await set(KEY, s); } catch { /* storage full or blocked: keep working in memory */ }
-  },
-  async clear() {
-    try { await del(KEY); } catch { /* ignore */ }
-  },
-};
+    },
+    async save(s) {
+      try {
+        await set(key, s);
+      } catch {
+        /* storage full or blocked: keep working in memory */
+      }
+    },
+    async clear() {
+      try {
+        await del(key);
+      } catch {
+        /* ignore */
+      }
+    },
+  };
+}
+
+export const indexedDbRepository: PlanRepository = userScopedRepository();
+
+export interface RemoteProfileResponse {
+  user: AuthUser;
+  profile: Snapshot | null;
+  updatedAt: string | null;
+}
+
+export async function fetchRemoteProfile(): Promise<RemoteProfileResponse | null> {
+  try {
+    const res = await fetch("/api/profile", { cache: "no-store" });
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      user?: AuthUser;
+      profile?: Snapshot | null;
+      updatedAt?: string | null;
+    };
+    if (!json.user) return null;
+    return {
+      user: json.user,
+      profile: json.profile ? sanitizeSnapshot(json.profile) : null,
+      updatedAt: json.updatedAt ?? null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function saveRemoteProfile(s: Snapshot): Promise<string | null> {
+  const res = await fetch("/api/profile", {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(s),
+  });
+  if (!res.ok) throw new Error(`Save failed (${res.status})`);
+  const json = (await res.json()) as { updatedAt?: string };
+  return json.updatedAt ?? new Date().toISOString();
+}
 
 export function exportDocument(doc: Omit<PlanDocument, "schemaVersion">): string {
   return JSON.stringify({ schemaVersion: 1, ...doc }, null, 2);
@@ -55,7 +121,11 @@ export function exportDocument(doc: Omit<PlanDocument, "schemaVersion">): string
 /** Validates an imported file. Throws a friendly Error when it can't be used. */
 export function parseDocument(text: string): PlanDocument {
   let json: unknown;
-  try { json = JSON.parse(text); } catch { throw new Error("That file isn't valid JSON."); }
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new Error("That file isn't valid JSON.");
+  }
   const r = PlanDocumentSchema.safeParse(json);
   if (!r.success) throw new Error("That doesn't look like a plan exported from here.");
   return r.data;

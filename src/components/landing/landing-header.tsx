@@ -5,10 +5,13 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BrandWordmark } from "@/components/brand-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useApp } from "@/store";
 import { NAV_LINKS } from "./landing-data";
 import { WipeLink } from "./wipe-button";
 
 export function LandingHeader() {
+  const user = useApp((s) => s.user);
+  const hasPlan = useApp((s) => Boolean(s.plan));
   const [announceOpen, setAnnounceOpen] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const [tucked, setTucked] = useState(false);
@@ -69,8 +72,17 @@ export function LandingHeader() {
           <div className="flex items-center gap-2.5">
             <ThemeToggle className="h-11 w-11 rounded-[12px] border-[var(--lb-card-border)] bg-[var(--lb-surface)] text-[var(--lb-ink)]" />
             <div className="hidden items-center gap-2.5 sm:flex">
-              <WipeLink href="/start" label="Build my plan" variant="primary" />
-              <WipeLink href="/app" label="Open my plan" variant="outline" />
+              {user ? (
+                <>
+                  <WipeLink href="/start" label="Build my plan" variant="primary" />
+                  <WipeLink href={hasPlan ? "/app" : "/start"} label={hasPlan ? "Open my plan" : user.name.split(" ")[0]!} variant="outline" />
+                </>
+              ) : (
+                <>
+                  <WipeLink href="/register?next=/start" label="Build my plan" variant="primary" />
+                  <WipeLink href="/login" label="Sign in" variant="outline" />
+                </>
+              )}
             </div>
             <button
               type="button"
@@ -106,8 +118,17 @@ export function LandingHeader() {
             ))}
           </ul>
           <div className="mt-4 flex flex-col gap-2.5 sm:hidden">
-            <WipeLink href="/start" label="Build my plan" variant="primary" className="w-full" />
-            <WipeLink href="/app" label="Open my plan" variant="outline" className="w-full" />
+            {user ? (
+              <>
+                <WipeLink href="/start" label="Build my plan" variant="primary" className="w-full" />
+                <WipeLink href={hasPlan ? "/app" : "/app/settings"} label="Open my plan" variant="outline" className="w-full" />
+              </>
+            ) : (
+              <>
+                <WipeLink href="/register?next=/start" label="Build my plan" variant="primary" className="w-full" />
+                <WipeLink href="/login" label="Sign in" variant="outline" className="w-full" />
+              </>
+            )}
           </div>
         </nav>
       )}

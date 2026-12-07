@@ -2,6 +2,17 @@ import { expect, test } from "@playwright/test";
 
 test("sample timetable to a working dashboard", async ({ page }) => {
   await page.goto("/start");
+  await expect(page).toHaveURL(/\/login/);
+  await page.getByRole("link", { name: "Create account" }).first().click();
+  await expect(page).toHaveURL(/\/register/);
+  const unique = `e2e.${Date.now()}@example.edu`;
+  await page.getByLabel("Full name").fill("E2E Student");
+  await page.getByLabel("Email address").fill(unique);
+  await page.getByLabel("Password", { exact: true }).fill("Password123!");
+  await page.getByLabel("Confirm password").fill("Password123!");
+  await page.getByRole("button", { name: /create account/i }).click();
+
+  await expect(page).toHaveURL(/\/start/);
   await page.getByRole("button", { name: /sample timetable/i }).click();
   await expect(page).toHaveURL(/review/);
   await page.getByRole("radio", { name: "BSc Computer Science", exact: true }).click();

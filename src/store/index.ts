@@ -1,13 +1,21 @@
 "use client";
 
 import { create } from "zustand";
-import { applyCheckIns, inputFromDoc, type PlanDiff } from "@/engine";
+import { applyCheckIns, type PlanDiff } from "@/engine";
 import { isoNow, localParts, todayIn } from "@/engine/time";
 import { EngineError, runGenerate, runReplan } from "@/lib/engine-client";
 import { defaultModule, defaultProfile } from "@/lib/defaults";
 import { examsFromRows, type DraftRow } from "@/lib/exams";
-import type { CheckIn, Module, Plan, PlanDocument, Profile, Exam } from "@/schemas";
-import { exportDocument, indexedDbRepository as repo, parseDocument, type Settings, type Snapshot } from "./repository";
+import type { AuthUser, CheckIn, Module, Plan, PlanDocument, Profile, Exam } from "@/schemas";
+import {
+  exportDocument,
+  fetchRemoteProfile,
+  parseDocument,
+  saveRemoteProfile,
+  userScopedRepository,
+  type Settings,
+  type Snapshot,
+} from "./repository";
 
 type Doc = Omit<PlanDocument, "schemaVersion">;
 
@@ -15,6 +23,9 @@ export interface PendingReplan { plan: Plan; diff: PlanDiff; reason: "manual" | 
 
 interface State {
   hydrated: boolean;
+  user: AuthUser | null;
+  syncStatus: "idle" | "saving" | "saved" | "error";
+  lastSyncedAt: string | null;
   draft: Snapshot["draft"];
   profile: Profile;
   modules: Module[];
@@ -31,6 +42,9 @@ interface State {
   error: string | null;
 
   hydrate(): Promise<void>;
+  applyAuthSession(user: AuthUser, remoteProfile?: Snapshot | null): Promise<void>;
+  setUser(user: AuthUser | null): void;
+  signOut(): Promise<void>;
   setDraftRows(rows: DraftRow[], meta?: Partial<Snapshot["draft"]>): void;
   patchDraftRow(id: string, patch: Partial<DraftRow>): void;
   setProfile(patch: Partial<Profile>): void;
@@ -56,6 +70,29 @@ const emptyDraft = (): Snapshot["draft"] => ({ rows: [], programme: null, progra
 
 export const nowIso = (tz: string) => isoNow(new Date(), tz);
 
+function buildSnapshot(s: State): Snapshot {
+  const hasDoc = s.plan || s.modules.length;
+  return {
+    version: 1,
+    draft: s.draft,
+    settings: s.settings,
+    doc: hasDoc
+      ? {
+          profile: s.profile,
+          modules: s.modules,
+          exams: s.exams,
+          plan: s.plan,
+          checkIns: s.checkIns,
+          closedDates: s.closedDates,
+          history: s.history,
+        }
+      : null,
+  };
+}
+
+let lastPersistedJson = "";
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+
 export const useApp = create<State>((set, get) => {
   const doc = (): Doc => {
     const s = get();
@@ -63,8 +100,55 @@ export const useApp = create<State>((set, get) => {
   };
   const toDoc = (): PlanDocument => ({ schemaVersion: 1, ...doc() });
 
+  const applySnapshot = (snap: Snapshot | null) => {
+    if (!snap) {
+      set({
+        draft: emptyDraft(),
+        profile: defaultProfile(),
+        modules: [],
+        exams: [],
+        plan: null,
+        checkIns: [],
+        closedDates: [],
+        history: [],
+        settings: emptySettings,
+        pending: null,
+        undo: null,
+      });
+      return;
+    }
+    set({
+      draft: { ...emptyDraft(), ...snap.draft },
+      settings: { ...emptySettings, ...snap.settings },
+      pending: null,
+      undo: null,
+      ...(snap.doc
+        ? {
+            profile: snap.doc.profile,
+            modules: snap.doc.modules,
+            exams: snap.doc.exams,
+            plan: snap.doc.plan,
+            checkIns: snap.doc.checkIns,
+            closedDates: snap.doc.closedDates ?? [],
+            history: snap.doc.history,
+          }
+        : {
+            profile: defaultProfile(),
+            modules: [],
+            exams: [],
+            plan: null,
+            checkIns: [],
+            closedDates: [],
+            history: [],
+          }),
+    });
+  };
+
   return {
     hydrated: false,
+    user: null,
+    syncStatus: "idle",
+    lastSyncedAt: null,
     draft: emptyDraft(),
     profile: defaultProfile(),
     modules: [],
@@ -82,14 +166,63 @@ export const useApp = create<State>((set, get) => {
 
     async hydrate() {
       if (get().hydrated) return;
-      const snap = await repo.load();
-      if (snap) {
-        set({
-          draft: { ...emptyDraft(), ...snap.draft }, settings: { ...emptySettings, ...snap.settings },
-          ...(snap.doc ? { profile: snap.doc.profile, modules: snap.doc.modules, exams: snap.doc.exams, plan: snap.doc.plan, checkIns: snap.doc.checkIns, closedDates: snap.doc.closedDates ?? [], history: snap.doc.history } : {}),
-        });
+      const remote = await fetchRemoteProfile();
+      if (!remote) {
+        lastPersistedJson = "";
+        set({ user: null, hydrated: true });
+        return;
       }
-      set({ hydrated: true });
+
+      const localFallback = remote.profile ?? (await userScopedRepository(remote.user.id).load());
+      applySnapshot(localFallback);
+      lastPersistedJson = JSON.stringify(buildSnapshot(get()));
+      set({
+        user: remote.user,
+        lastSyncedAt: remote.updatedAt,
+        syncStatus: remote.profile ? "saved" : "idle",
+        hydrated: true,
+      });
+    },
+
+    async applyAuthSession(user, remoteProfile) {
+      let snap = remoteProfile ?? null;
+      if (!snap) {
+        const fetched = await fetchRemoteProfile();
+        if (fetched?.user.id === user.id) {
+          snap = fetched.profile;
+        }
+      }
+      applySnapshot(snap);
+      lastPersistedJson = JSON.stringify(buildSnapshot(get()));
+      set({
+        user,
+        syncStatus: snap ? "saved" : "idle",
+        lastSyncedAt: new Date().toISOString(),
+        hydrated: true,
+      });
+    },
+
+    setUser(user) {
+      set({ user });
+    },
+
+    async signOut() {
+      clearTimeout(saveTimer);
+      saveTimer = undefined;
+      lastPersistedJson = "";
+      set({
+        user: null,
+        syncStatus: "idle",
+        lastSyncedAt: null,
+        hydrated: true,
+        error: null,
+      });
+      applySnapshot(null);
+      try {
+        await fetch("/api/auth/logout", { method: "POST" });
+      } catch {
+        /* ignore network errors */
+      }
     },
 
     setDraftRows(rows, meta) { set({ draft: { ...get().draft, ...meta, rows } }); },
@@ -201,18 +334,31 @@ export const useApp = create<State>((set, get) => {
   };
 });
 
-// persist (debounced) after hydration
+// persist (debounced) to user-scoped IndexedDB + database API after hydration
 if (typeof window !== "undefined") {
-  let t: ReturnType<typeof setTimeout> | undefined;
   useApp.subscribe((s) => {
-    if (!s.hydrated) return;
-    clearTimeout(t);
-    t = setTimeout(() => {
-      const hasDoc = s.plan || s.modules.length;
-      void repo.save({
-        version: 1, draft: s.draft, settings: s.settings,
-        doc: hasDoc ? { profile: s.profile, modules: s.modules, exams: s.exams, plan: s.plan, checkIns: s.checkIns, closedDates: s.closedDates, history: s.history } : null,
-      });
-    }, 250);
+    if (!s.hydrated || !s.user) return;
+    const snap = buildSnapshot(s);
+    const json = JSON.stringify(snap);
+    if (json === lastPersistedJson) return;
+    lastPersistedJson = json;
+    const userId = s.user.id;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      if (useApp.getState().user?.id !== userId) return;
+      void userScopedRepository(userId).save(snap);
+      useApp.setState({ syncStatus: "saving" });
+      void saveRemoteProfile(snap)
+        .then((updatedAt) => {
+          if (useApp.getState().user?.id === userId) {
+            useApp.setState({ syncStatus: "saved", lastSyncedAt: updatedAt });
+          }
+        })
+        .catch(() => {
+          if (useApp.getState().user?.id === userId) {
+            useApp.setState({ syncStatus: "error" });
+          }
+        });
+    }, 350);
   });
 }

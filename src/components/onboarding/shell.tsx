@@ -1,7 +1,9 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, LogOut } from "lucide-react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { BrandWordmark } from "@/components/brand-logo";
 import { SmoothView } from "@/components/smooth-view";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -33,8 +35,29 @@ export function OnboardingShell({
   footer?: React.ReactNode;
   wide?: boolean;
 }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const hydrated = useApp((s) => s.hydrated);
+  const user = useApp((s) => s.user);
+  const signOut = useApp((s) => s.signOut);
   const hasDraft = useApp((s) => s.draft.rows.length > 0);
   const hasModules = useApp((s) => s.modules.length > 0);
+
+  useEffect(() => {
+    if (hydrated && !user) {
+      void signOut().then(() => {
+        router.replace(`/login?next=${encodeURIComponent(pathname || "/start")}`);
+      });
+    }
+  }, [hydrated, user, signOut, router, pathname]);
+
+  if (!hydrated || !user) {
+    return (
+      <div className="grid min-h-dvh place-items-center bg-bg px-4 text-center text-muted" role="status">
+        Loading your workspace…
+      </div>
+    );
+  }
 
   const renderStepList = (compactMobile: boolean) => (
     <ol
@@ -120,7 +143,10 @@ export function OnboardingShell({
 
           {renderStepList(false)}
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <span className="hidden max-w-28 truncate rounded-full bg-surface px-2.5 py-1 text-[12px] font-medium text-muted lg:inline">
+              {user.name}
+            </span>
             <ThemeToggle className="h-9 w-9 rounded-[10px]" />
             <Link
               href="/"
@@ -128,6 +154,18 @@ export function OnboardingShell({
             >
               Save &amp; exit
             </Link>
+            <button
+              type="button"
+              onClick={async () => {
+                await signOut();
+                router.replace("/login");
+              }}
+              aria-label="Sign out"
+              title="Sign out"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-border text-muted transition-colors hover:border-transparent hover:bg-surface hover:text-text"
+            >
+              <LogOut size={15} aria-hidden />
+            </button>
           </div>
         </div>
         <div className="border-t border-border/50 px-4 py-1.5 md:hidden">
