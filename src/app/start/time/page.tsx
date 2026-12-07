@@ -14,9 +14,9 @@ export default function TimePage() {
   return (
     <OnboardingShell
       step={4}
-      eyebrow="Step 4 · Availability & energy"
+      eyebrow="Step 4 · Schedule & session style"
       title="Your time"
-      subtitle="Tell us when you’re free. Everything here has a default — change what matters."
+      subtitle="Set your study window and preferred session style."
       footer={<><Link href="/start/modules" className="inline-flex h-11 items-center rounded-[12px] px-4 text-[13px] font-semibold text-muted hover:bg-surface hover:text-text">Back</Link><Button onClick={() => router.push("/start/generating")}>Continue</Button></>}
     >
       <TimeForm profile={profile} onChange={setProfile} />

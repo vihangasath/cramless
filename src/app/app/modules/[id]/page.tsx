@@ -7,13 +7,11 @@ import { BlockCard, moduleVar } from "@/components/session";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Ring } from "@/components/ui/ring";
-import { Segmented } from "@/components/ui/segmented";
 import { COVERAGE_ANCHORS, DIFFICULTY_ANCHORS, Slider010 } from "@/components/ui/slider";
-import { STANCE_LABEL } from "@/engine";
 import { useCtx } from "@/lib/use-ctx";
 import { useApp } from "@/store";
 import { allBlocks, selectReadiness } from "@/store/selectors";
-import type { Block, StanceT } from "@/schemas";
+import type { Block } from "@/schemas";
 
 const fmt = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
@@ -77,9 +75,8 @@ export default function ModulePage({ params }: { params: Promise<{ id: string }>
 
         <Card className="space-y-4">
           <h2 className="font-display text-lg font-semibold tracking-[-0.02em]">How it&apos;s weighted</h2>
-          <Segmented<StanceT> label="Goal" value={m.stance} onChange={(stance) => change({ stance })} variant="cards" options={(Object.keys(STANCE_LABEL) as StanceT[]).map((k) => ({ value: k, label: STANCE_LABEL[k] }))} />
-          <Slider010 label="Content I've already covered" value={m.coverage} onChange={(coverage) => change({ coverage })} anchors={COVERAGE_ANCHORS} />
-          <Slider010 label="Difficulty for me" value={m.difficulty} onChange={(difficulty) => change({ difficulty })} anchors={DIFFICULTY_ANCHORS} />
+          <Slider010 label="Covered so far" value={m.coverage} onChange={(coverage) => change({ coverage })} anchors={COVERAGE_ANCHORS} />
+          <Slider010 label="Difficulty" value={m.difficulty} onChange={(difficulty) => change({ difficulty })} anchors={DIFFICULTY_ANCHORS} />
           <Button variant="secondary" size="sm" onClick={() => void previewReplan("edit")}>Replan with these changes</Button>
         </Card>
       </div>

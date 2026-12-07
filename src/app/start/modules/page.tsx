@@ -29,9 +29,9 @@ export default function ModulesPage() {
     <OnboardingShell
       step={3}
       wide={wide}
-      eyebrow="Step 3 · Workload & goals"
+      eyebrow="Step 3 · Workload"
       title="Tell us about each module"
-      subtitle="Rough answers are fine. Every question has a sensible default."
+      subtitle="Quick check — adjust slides, difficulty, or past papers if needed."
       footer={
         <>
           <p className="numeric shrink-0 whitespace-nowrap rounded-full bg-[var(--brand-lime,#CDFF8C)] px-2.5 py-1 text-[12px] font-semibold text-[var(--brand-ink,#082A1C)] sm:px-3 sm:text-[13px]">
