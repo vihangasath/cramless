@@ -4,6 +4,7 @@ import { CalendarPlus, Check, CreditCard, Download, FileDown, LogOut, Trash2, Up
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { TimeForm } from "@/components/onboarding/time-form";
+import { InstallAppCard } from "@/components/pwa/install-app";
 import { PALETTES, useTheme, type ThemeMode } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -129,6 +130,8 @@ export default function SettingsPage() {
         <Segmented label="Colour palette" value={palette} onChange={setPalette} options={PALETTES.map((p) => ({ value: p, label: PALETTE_LABEL[p] ?? p }))} />
         <label className="flex min-h-11 items-center gap-3 text-[15px]"><input type="checkbox" className="size-5" checked={s.settings.readableFont} onChange={(e) => s.setSettings({ readableFont: e.target.checked })} />Easier-to-read font</label>
       </Card>
+
+      <InstallAppCard />
 
       <Card className="space-y-4">
         <h2 className="font-display text-lg font-semibold">Your time</h2>

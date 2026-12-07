@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { BlockSheet } from "@/components/block-sheet";
 import { CheckInControl } from "@/components/check-in";
+import { InstallAppBanner } from "@/components/pwa/install-app";
 import { BlockCard, SESSION_LABEL, moduleVar } from "@/components/session";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -133,6 +134,8 @@ export default function Dashboard() {
           </div>
         </div>
       )}
+
+      <InstallAppBanner />
 
       {plan.health.status !== "comfortable" && (
         <Card className="border-warning/50">

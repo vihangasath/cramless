@@ -13,7 +13,8 @@
     "check:plan": "tsx scripts/check-plan.ts",
     "bench:engine": "echo 'bench:engine: stub (Phase 1)'",
     "eval:extract": "tsx --env-file=.env scripts/eval-extract.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "tauri": "tauri"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
@@ -36,6 +37,7 @@
   "devDependencies": {
     "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.3.5",
+    "@tauri-apps/cli": "^2.13.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.11",

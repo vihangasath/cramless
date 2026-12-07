@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { BrandWordmark } from "@/components/brand-logo";
 import { CommandPalette } from "@/components/command-palette";
+import { SidebarInstallButton } from "@/components/pwa/install-app";
 import { ReplanSheet } from "@/components/replan-sheet";
 import { SmoothView } from "@/components/smooth-view";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -90,6 +91,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <p className="truncate text-[11px] text-white/65">{user.email}</p>
             </div>
             <ThemeToggle variant="dark" showLabel className="h-10 w-full justify-start" />
+            <SidebarInstallButton />
             <Link
               href="/"
               className="flex items-center justify-between rounded-[10px] px-3 py-2 text-[13px] text-white/75 transition-colors hover:bg-white/10 hover:text-white"

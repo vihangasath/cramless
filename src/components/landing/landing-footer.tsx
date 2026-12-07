@@ -2,6 +2,7 @@
 
 import { ArrowUp } from "lucide-react";
 import Link from "next/link";
+import { LandingInstallButton } from "@/components/pwa/install-app";
 import { site } from "@/config/site";
 import { WipeLink } from "./wipe-button";
 
@@ -87,6 +88,9 @@ export function LandingFooter() {
                 <Link href="/privacy" className="transition-colors hover:text-[#cdff8c]">
                   Privacy Policy
                 </Link>
+              </li>
+              <li>
+                <LandingInstallButton />
               </li>
             </ul>
 
