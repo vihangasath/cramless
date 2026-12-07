@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { limits } from "@/config/site";
 import { anthropicProvider } from "@/server/llm/anthropic";
-import { geminiProvider } from "@/server/llm/gemini";
+import { geminiProvider, GeminiProviderError } from "@/server/llm/gemini";
 import { configuredProvider, type ExtractInput } from "@/server/llm/provider";
 import { ExtractionFailure, extractWithRepair } from "@/server/extract";
 import { rateLimit } from "@/server/rate-limit";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 const err = (status: number, code: string, message: string) => NextResponse.json({ error: code, message }, { status });
 
@@ -63,7 +63,20 @@ export async function POST(req: Request) {
     return NextResponse.json({ result, cached });
   } catch (e) {
     if (e instanceof ExtractionFailure) return err(422, "unreadable", "This one's hard to read. Typing the exams takes about 2 minutes.");
-    console.error("extract failed", e instanceof Error ? e.name : "unknown"); // never log file contents
+    if (e instanceof GeminiProviderError) {
+      console.error("extract provider error", e.code, e.status);
+      if (e.code === "rate_limited") {
+        return err(429, "provider_rate_limited", "The timetable reader is busy right now. Try again in a moment, or paste/type your exams in instead.");
+      }
+      if (e.code === "timeout") {
+        return err(504, "provider_timeout", "Reading that timetable took too long. Try fewer pages or a clearer crop, or type your exams in instead.");
+      }
+      if (e.code === "auth") {
+        return err(502, "provider_auth", "The timetable reader isn't configured properly right now. You can type your exams in instead.");
+      }
+      return err(502, "provider", "The reader is having trouble right now. You can type your exams in instead.");
+    }
+    console.error("extract failed", e instanceof Error ? `${e.name}: ${e.message.slice(0, 80)}` : "unknown"); // never log file contents
     return err(502, "provider", "The reader is having trouble right now. You can type your exams in instead.");
   }
 }

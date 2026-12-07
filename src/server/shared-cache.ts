@@ -4,7 +4,10 @@ import { limits } from "@/config/site";
 /** Level-1 shared cache in Supabase (PostgREST over fetch, no SDK). Fail-open: any error means "no cache", never a failed upload. */
 const url = () => process.env.SUPABASE_URL?.replace(/\/$/, "");
 const key = () => process.env.SUPABASE_SERVICE_ROLE_KEY;
-export const sharedCacheEnabled = () => !!(url() && key());
+export const sharedCacheEnabled = () => {
+  const k = key();
+  return !!(url() && k && !k.startsWith("sb_publish"));
+};
 
 const headers = () => ({ apikey: key()!, authorization: `Bearer ${key()!}`, "content-type": "application/json" });
 const TIMEOUT = 4000;

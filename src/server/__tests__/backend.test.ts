@@ -124,4 +124,53 @@ describe("POST /api/extract-timetable", () => {
     const pageRes = await POST(new Request("http://localhost/api/extract-timetable", { method: "POST", headers: { "x-forwarded-for": "10.0.0.5" }, body: formManyPages }));
     expect(pageRes.status).toBe(413);
   });
+
+  it("falls back to secondary Gemini models on 429/503, skips thought parts, and coerces 1-digit hour times", async () => {
+    const origFetch = globalThis.fetch;
+    const calledModels: string[] = [];
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const u = String(input);
+      calledModels.push(u);
+      if (u.includes("gemini-flash-latest")) {
+        return new Response("quota exceeded", { status: 429 });
+      }
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  { text: "internal reasoning should be ignored", thought: true },
+                  {
+                    text: JSON.stringify({
+                      ...validResult,
+                      rows: [{ ...validResult.rows[0], startTime: "9:00", endTime: "12:00" }],
+                    }),
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200 },
+      );
+    }) as typeof fetch;
+
+    try {
+      const okRes = await POST(
+        new Request("http://localhost/api/extract-timetable", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-forwarded-for": "10.0.0.6" },
+          body: JSON.stringify({ text: "CM3311 AI 28/12/2026 9:00 12:00" }),
+        }),
+      );
+      expect(okRes.status).toBe(200);
+      const data = (await okRes.json()) as { result: { rows: { startTime: string }[] } };
+      expect(data.result.rows[0]?.startTime).toBe("09:00");
+      expect(calledModels.some((m) => m.includes("gemini-flash-latest"))).toBe(true);
+      expect(calledModels.some((m) => m.includes("gemini-3.5-flash"))).toBe(true);
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
 });

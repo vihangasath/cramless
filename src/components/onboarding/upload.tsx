@@ -56,14 +56,18 @@ export function TimetableUpload({ onFallback }: { onFallback: () => void }) {
   const send = useCallback(async (file: File) => {
     setError(null);
     if (file.size > site.limits.maxUploadMb * 1024 * 1024) return setError(`That file is over ${site.limits.maxUploadMb} MB. Try a smaller screenshot.`);
-    if (!/^(application\/pdf|image\/(png|jpe?g|webp|heic|heif|gif))$/.test(file.type)) return setError("We can't read this file type. Try a PDF, a screenshot, or type your exams in.");
+    const isPdf = file.type === "application/pdf" || (!file.type && /\.pdf$/i.test(file.name));
+    const isImage =
+      /^image\/(png|jpe?g|webp|heic|heif|gif)$/i.test(file.type) ||
+      (!file.type && /\.(png|jpe?g|webp|heic|heif|gif)$/i.test(file.name));
+    if (!isPdf && !isImage) return setError("We can't read this file type. Try a PDF, a screenshot, or type your exams in.");
     setBusy(true); setStage(0);
-    setThumb(file.type.startsWith("image/") ? URL.createObjectURL(file) : null);
+    setThumb(isImage ? URL.createObjectURL(file) : null);
     const ctrl = new AbortController();
     abort.current = ctrl;
     try {
       const body = new FormData();
-      const payload = file.type.startsWith("image/") ? await preprocessImage(file) : file;
+      const payload = isImage ? await preprocessImage(file) : file;
       body.append("file", payload, file.name);
       const res = await fetch("/api/extract-timetable", { method: "POST", body, signal: ctrl.signal });
       const json = await res.json().catch(() => ({}));
