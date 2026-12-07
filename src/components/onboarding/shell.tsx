@@ -36,83 +36,102 @@ export function OnboardingShell({
   const hasDraft = useApp((s) => s.draft.rows.length > 0);
   const hasModules = useApp((s) => s.modules.length > 0);
 
+  const renderStepList = (compactMobile: boolean) => (
+    <ol
+      className={cn(
+        "items-center",
+        compactMobile
+          ? "mx-auto flex w-full max-w-sm justify-between gap-1 md:hidden"
+          : "hidden gap-1.5 md:flex lg:gap-2.5",
+      )}
+      aria-label={compactMobile ? undefined : "Progress"}
+    >
+      {STEPS.map((s, i) => {
+        const stepNum = i + 1;
+        const done = stepNum < step;
+        const current = stepNum === step;
+        const reachable =
+          stepNum === 1 ||
+          (stepNum === 2 && hasDraft) ||
+          (stepNum >= 3 && hasModules);
+
+        const content = (
+          <>
+            <span
+              className={cn(
+                "grid place-items-center rounded-full text-xs font-semibold transition-colors",
+                compactMobile ? "size-7" : "size-6",
+                done
+                  ? "bg-[var(--brand-lime,#CDFF8C)] text-[var(--brand-ink,#082A1C)]"
+                  : current
+                    ? "bg-[var(--brand-ink,#082A1C)] text-[var(--brand-lime,#CDFF8C)]"
+                    : "border border-border bg-bg text-muted",
+              )}
+            >
+              {done ? <Check size={13} strokeWidth={2.5} aria-hidden /> : stepNum}
+            </span>
+            <span
+              className={cn(
+                "text-[13px] tracking-[-0.02em]",
+                compactMobile ? (current ? "inline font-semibold text-text" : "hidden") : "hidden lg:inline",
+                current ? "font-semibold text-text" : "text-muted",
+              )}
+            >
+              {s.label}
+            </span>
+          </>
+        );
+
+        return (
+          <li
+            key={s.label}
+            aria-current={current ? "step" : undefined}
+            className={cn(
+              "flex items-center gap-1.5 rounded-full py-1 transition-colors",
+              compactMobile ? "px-1.5" : "px-1.5 lg:px-2.5",
+              current && "bg-surface",
+            )}
+          >
+            {reachable && !current ? (
+              <Link
+                href={s.href}
+                aria-label={`Step ${stepNum}: ${s.label}`}
+                className="flex min-h-8 min-w-8 items-center justify-center gap-1.5 rounded-full transition-opacity hover:opacity-80"
+              >
+                {content}
+              </Link>
+            ) : (
+              <div className="flex min-h-8 items-center gap-1.5">{content}</div>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-text">
       {/* Sticky Header matching LegacyBridge navbar (same height, gutter, and logo size/position) */}
-      <header className="sticky top-0 z-40 flex h-20 items-center border-b border-border bg-bg/95 backdrop-blur">
-        <div className="flex w-full items-center justify-between gap-4 px-[clamp(16px,4.5vw,100px)]">
+      <header className="sticky top-0 z-40 border-b border-border bg-bg/95 backdrop-blur">
+        <div className="flex h-16 w-full items-center justify-between gap-2 px-4 sm:px-6 md:h-20 md:gap-4 md:px-[clamp(16px,4.5vw,100px)]">
           <Link href="/" className="shrink-0 text-text no-underline">
             <BrandWordmark size={30} />
           </Link>
 
-          <ol className="flex items-center gap-1.5 sm:gap-2.5" aria-label="Progress">
-            {STEPS.map((s, i) => {
-              const stepNum = i + 1;
-              const done = stepNum < step;
-              const current = stepNum === step;
-              const reachable =
-                stepNum === 1 ||
-                (stepNum === 2 && hasDraft) ||
-                (stepNum >= 3 && hasModules);
+          {renderStepList(false)}
 
-              const content = (
-                <>
-                  <span
-                    className={cn(
-                      "grid size-6 place-items-center rounded-full text-xs font-semibold transition-colors",
-                      done
-                        ? "bg-[var(--brand-lime,#CDFF8C)] text-[var(--brand-ink,#082A1C)]"
-                        : current
-                          ? "bg-[var(--brand-ink,#082A1C)] text-[var(--brand-lime,#CDFF8C)]"
-                          : "border border-border bg-bg text-muted",
-                    )}
-                  >
-                    {done ? <Check size={13} strokeWidth={2.5} aria-hidden /> : stepNum}
-                  </span>
-                  <span
-                    className={cn(
-                      "hidden text-[13px] tracking-[-0.02em] sm:inline",
-                      current ? "font-semibold text-text" : "text-muted",
-                    )}
-                  >
-                    {s.label}
-                  </span>
-                </>
-              );
-
-              return (
-                <li
-                  key={s.label}
-                  aria-current={current ? "step" : undefined}
-                  className={cn(
-                    "flex items-center gap-1.5 rounded-full px-1.5 py-1 transition-colors sm:px-2.5",
-                    current && "bg-surface",
-                  )}
-                >
-                  {reachable && !current ? (
-                    <Link
-                      href={s.href}
-                      className="flex items-center gap-1.5 rounded-full transition-opacity hover:opacity-80"
-                    >
-                      {content}
-                    </Link>
-                  ) : (
-                    <div className="flex items-center gap-1.5">{content}</div>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle className="h-9 w-9 rounded-[10px]" />
             <Link
               href="/"
-              className="inline-flex h-9 shrink-0 whitespace-nowrap items-center rounded-[10px] border border-border px-3 text-[13px] font-semibold text-text transition-colors hover:bg-[var(--brand-lime,#CDFF8C)] hover:text-[var(--brand-ink,#082A1C)] hover:border-transparent"
+              className="inline-flex h-9 shrink-0 whitespace-nowrap items-center rounded-[10px] border border-border px-2.5 text-[12px] font-semibold text-text transition-colors hover:bg-[var(--brand-lime,#CDFF8C)] hover:text-[var(--brand-ink,#082A1C)] hover:border-transparent sm:px-3 sm:text-[13px]"
             >
               Save &amp; exit
             </Link>
           </div>
+        </div>
+        <div className="border-t border-border/50 px-4 py-1.5 md:hidden">
+          {renderStepList(true)}
         </div>
       </header>
 

@@ -147,33 +147,33 @@ export default function GeneratingPage() {
       subtitle="Review your full day-by-day schedule, import it to your calendar, or download task-list.pdf — all in one place."
       footer={
         <>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
             <Link
               href="/start/time"
-              className="inline-flex h-11 items-center rounded-[12px] px-4 text-[13px] font-semibold text-muted hover:bg-surface hover:text-text"
+              className="inline-flex h-11 items-center rounded-[12px] px-3 text-[13px] font-semibold text-muted hover:bg-surface hover:text-text sm:px-4"
             >
               Back
             </Link>
-            <Button variant="secondary" size="sm" onClick={handleIcs}>
+            <Button variant="secondary" size="sm" onClick={handleIcs} className="hidden sm:inline-flex">
               <CalendarPlus size={15} />
               Import to calendar
             </Button>
-            <Button variant="secondary" size="sm" onClick={handlePdf}>
+            <Button variant="secondary" size="sm" onClick={handlePdf} className="hidden sm:inline-flex">
               <FileDown size={15} />
               task-list.pdf
             </Button>
           </div>
-          <Button size="lg" onClick={() => router.push("/app")}>
-            Open Today dashboard
+          <Button size="lg" onClick={() => router.push("/app")} className="shrink-0">
+            <span>Open Today<span className="hidden sm:inline"> dashboard</span></span>
           </Button>
         </>
       }
     >
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6">
         {/* Summary + Health + 1-click exports in one view */}
-        <div className="grid gap-5 lg:grid-cols-[0.95fr_1.05fr]">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
           {/* Dark #082a1c Lead Hours & Quick Export Card */}
-          <div className="flex flex-col justify-between rounded-[16px] bg-[var(--brand-ink,#082A1C)] p-6 text-white">
+          <div className="flex min-w-0 flex-col justify-between rounded-[16px] bg-[var(--brand-ink,#082A1C)] p-5 text-white sm:p-6">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex rounded-full bg-[var(--brand-lime,#CDFF8C)] px-3 py-1 text-xs font-semibold text-[var(--brand-ink,#082A1C)]">
@@ -225,7 +225,7 @@ export default function GeneratingPage() {
           </div>
 
           {/* Right Health Gauge + Live Triage Options */}
-          <Card className="space-y-4 bg-bg shadow-[var(--shadow-md)]">
+          <Card className="min-w-0 space-y-4 bg-bg shadow-[var(--shadow-md)]">
             <HealthGauge
               status={h.status}
               ratio={h.totalCapacityHours ? h.totalNeedHours / h.totalCapacityHours : 1}
@@ -322,7 +322,7 @@ export default function GeneratingPage() {
               return (
                 <article
                   key={day.date}
-                  className="rounded-[16px] border border-border bg-surface p-4 sm:p-5"
+                  className="min-w-0 rounded-[16px] border border-border bg-surface p-4 sm:p-5"
                 >
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-[14px] font-semibold">{fmtDay(day.date)}</h3>
@@ -333,13 +333,13 @@ export default function GeneratingPage() {
                   {dayExams.map((e) => (
                     <div
                       key={e.id}
-                      className="mb-2.5 rounded-[12px] bg-[var(--brand-ink,#082A1C)] px-3.5 py-2.5 text-[13px] font-semibold text-white"
+                      className="mb-2.5 min-w-0 break-words rounded-[12px] bg-[var(--brand-ink,#082A1C)] px-3.5 py-2.5 text-[13px] font-semibold text-white"
                     >
                       <span className="text-[var(--brand-lime,#CDFF8C)]">Exam</span> ·{" "}
                       {mod(e.moduleId)?.code} {mod(e.moduleId)?.name} ({hhmm(e.start)}–{hhmm(e.end)})
                     </div>
                   ))}
-                  <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                     {dayBlocks.map((b) => (
                       <BlockCard
                         key={b.id}

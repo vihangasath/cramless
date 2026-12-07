@@ -34,12 +34,24 @@ export default function ModulesPage() {
       subtitle="Rough answers are fine. Every question has a sensible default."
       footer={
         <>
-          <p className="numeric rounded-full bg-[var(--brand-lime,#CDFF8C)] px-3 py-1 text-[13px] font-semibold text-[var(--brand-ink,#082A1C)]">Total ≈ {Math.round(total)} h</p>
-          <div className="flex gap-2">
+          <p className="numeric shrink-0 whitespace-nowrap rounded-full bg-[var(--brand-lime,#CDFF8C)] px-2.5 py-1 text-[12px] font-semibold text-[var(--brand-ink,#082A1C)] sm:px-3 sm:text-[13px]">
+            Total ≈ {Math.round(total)} h
+          </p>
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {!wide && modules.length > 1 && (
               <>
-                <Button variant="secondary" disabled={i === 0} onClick={() => setI(i - 1)} aria-label="Previous module"><ChevronLeft size={18} />Back</Button>
-                {i < modules.length - 1 ? <Button onClick={() => { setI(i + 1); window.scrollTo({ top: 0 }); }}>Next module<ChevronRight size={18} /></Button> : <Button onClick={() => router.push("/start/time")}>Continue</Button>}
+                <Button variant="secondary" disabled={i === 0} onClick={() => setI(i - 1)} aria-label="Previous module" className="px-2.5 sm:px-4">
+                  <ChevronLeft size={16} />
+                  Back
+                </Button>
+                {i < modules.length - 1 ? (
+                  <Button onClick={() => { setI(i + 1); window.scrollTo({ top: 0 }); }} className="px-3 sm:px-4">
+                    <span>Next<span className="hidden sm:inline"> module</span></span>
+                    <ChevronRight size={16} />
+                  </Button>
+                ) : (
+                  <Button onClick={() => router.push("/start/time")} className="px-3.5 sm:px-4">Continue</Button>
+                )}
               </>
             )}
             {(wide || modules.length <= 1) && <Button onClick={() => router.push("/start/time")}>Continue</Button>}
@@ -48,9 +60,9 @@ export default function ModulesPage() {
       }
     >
       {!wide && modules.length > 1 && (
-        <div className="mb-4 flex items-center gap-2" role="group" aria-label="Module progress">
+        <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Module progress">
           <p className="numeric text-[13px] font-semibold">{i + 1} of {modules.length}</p>
-          <div className="flex gap-1">{modules.map((m, idx) => <button key={m.id} aria-label={`Go to ${m.code}`} aria-current={idx === i} onClick={() => setI(idx)} className="grid size-6 place-items-center"><span className={cn("size-2.5 rounded-full", idx === i ? "bg-primary" : idx < i ? "bg-text-muted" : "bg-border")} style={idx < i ? { background: "var(--text-muted)" } : undefined} /></button>)}</div>
+          <div className="flex flex-wrap gap-0.5">{modules.map((m, idx) => <button key={m.id} aria-label={`Go to ${m.code}`} aria-current={idx === i} onClick={() => setI(idx)} className="grid size-8 place-items-center"><span className={cn("size-2.5 rounded-full", idx === i ? "bg-primary" : idx < i ? "bg-text-muted" : "bg-border")} style={idx < i ? { background: "var(--text-muted)" } : undefined} /></button>)}</div>
         </div>
       )}
       <div className={cn(wide ? "grid grid-cols-2 gap-5" : "")}>

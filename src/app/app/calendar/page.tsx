@@ -83,6 +83,7 @@ export default function CalendarPage() {
               <Button
                 variant="secondary"
                 size="sm"
+                className="min-h-10 sm:min-h-9"
                 onClick={() => {
                   if (!c.plan) return;
                   downloadPlanIcs(c.plan, modules, c.exams, site.name);
@@ -95,6 +96,7 @@ export default function CalendarPage() {
               <Button
                 variant="secondary"
                 size="sm"
+                className="min-h-10 sm:min-h-9"
                 onClick={() => {
                   if (!c.plan) return;
                   downloadTaskListPdf(c.plan, modules, c.exams, site.name);
@@ -112,22 +114,22 @@ export default function CalendarPage() {
 
       {view !== "agenda" && (
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="secondary" size="sm" aria-label="Previous" onClick={() => setCursor(addDays(cur, -step))}><ChevronLeft size={16} /></Button>
-          <Button variant="secondary" size="sm" onClick={() => setCursor(null)}>Today</Button>
-          <Button variant="secondary" size="sm" aria-label="Next" onClick={() => setCursor(addDays(cur, step))}><ChevronRight size={16} /></Button>
-          <span className="numeric ml-2 text-[14px] font-medium text-muted">{view === "week" ? `${label(days[0]!)} – ${label(days[6]!)}` : label(cur, { weekday: "long", day: "numeric", month: "long" })}</span>
+          <Button variant="secondary" size="sm" className="min-h-10 sm:min-h-9" aria-label="Previous" onClick={() => setCursor(addDays(cur, -step))}><ChevronLeft size={16} /></Button>
+          <Button variant="secondary" size="sm" className="min-h-10 sm:min-h-9" onClick={() => setCursor(null)}>Today</Button>
+          <Button variant="secondary" size="sm" className="min-h-10 sm:min-h-9" aria-label="Next" onClick={() => setCursor(addDays(cur, step))}><ChevronRight size={16} /></Button>
+          <span className="numeric ml-1 text-[14px] font-medium text-muted sm:ml-2">{view === "week" ? `${label(days[0]!)} – ${label(days[6]!)}` : label(cur, { weekday: "long", day: "numeric", month: "long" })}</span>
         </div>
       )}
       <SmoothView viewKey={view}>
-        {view === "week" && <div className="grid gap-3 md:grid-cols-7">{days.map(dayColumn)}</div>}
+        {view === "week" && <div className="grid grid-cols-1 gap-3 md:grid-cols-7">{days.map(dayColumn)}</div>}
         {view === "day" && <div className="max-w-xl">{dayColumn(cur)}</div>}
         {view === "agenda" && (
           <div className="space-y-5">
             {Object.keys(agenda).length === 0 && <Card className="text-muted">Nothing upcoming.</Card>}
             {Object.entries(agenda).map(([d, bs]) => (
-              <section key={d} aria-label={label(d)} className="rounded-[16px] border border-border bg-surface p-4 sm:p-5">
+              <section key={d} aria-label={label(d)} className="min-w-0 rounded-[16px] border border-border bg-surface p-4 sm:p-5">
                 <h3 className="mb-3 text-[14px] font-semibold">{label(d, { weekday: "long", day: "numeric", month: "long" })}</h3>
-                <ul className="space-y-2">{bs.map((b) => <li key={b.id}><BlockCard block={b} module={mod(b.moduleId)} onClick={() => setOpen(b)} /></li>)}</ul>
+                <ul className="space-y-2">{bs.map((b) => <li key={b.id} className="min-w-0"><BlockCard block={b} module={mod(b.moduleId)} onClick={() => setOpen(b)} /></li>)}</ul>
               </section>
             ))}
           </div>

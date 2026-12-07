@@ -33,7 +33,7 @@ export function BlockCard({ block, module, onClick, compact, className, selected
       <span className="numeric mt-0.5 block text-xs text-muted">{block.start.slice(11, 16)}–{block.end.slice(11, 16)} · {mins} min</span>
     </>
   );
-  const cls = cn("sblock block w-full px-3 py-2 text-left", selected && "ring-2 ring-ring", className);
+  const cls = cn("sblock block w-full min-w-0 max-w-full overflow-hidden px-3 py-2 text-left", selected && "ring-2 ring-ring", className);
   return onClick ? (
     <button type="button" className={cn(cls, "min-h-11")} style={style} data-type={block.type} data-status={block.status} onClick={onClick} aria-label={blockAriaLabel(block, module)}>{inner}</button>
   ) : (

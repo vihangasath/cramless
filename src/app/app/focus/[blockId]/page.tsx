@@ -43,7 +43,7 @@ export default function FocusPage({ params }: { params: Promise<{ blockId: strin
         <Link href="/app" aria-label="Leave focus mode" className="fixed right-5 top-5 inline-flex size-11 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-[var(--brand-lime,#CDFF8C)] hover:text-[var(--brand-ink,#082A1C)] hover:border-transparent"><X size={20} /></Link>
         <div>
           <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-[12px] font-semibold text-[var(--brand-lime,#CDFF8C)]">{SESSION_LABEL[block.type]}</span>
-          <h1 className="mt-3 flex items-center justify-center gap-2 font-display text-2xl font-medium tracking-[-0.03em] text-white"><span aria-hidden className="size-3 shrink-0 rounded-full" style={{ background: moduleVar(m) }} />{m?.name ?? "Flex time"}</h1>
+          <h1 className="mt-3 font-display text-2xl font-medium tracking-[-0.03em] text-white"><span aria-hidden className="mr-2 inline-block size-3 shrink-0 rounded-full align-middle" style={{ background: moduleVar(m) }} />{m?.name ?? "Flex time"}</h1>
           <p className="mt-1 text-[15px] text-white/75">{block.title}</p>
         </div>
         <Ring value={total ? 1 - left / total : 1} size={230} stroke={10} colorVar="var(--brand-lime, #CDFF8C)" label={finished ? "Session complete" : `${mmss(left)} remaining`}>

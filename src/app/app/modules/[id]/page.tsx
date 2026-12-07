@@ -57,7 +57,7 @@ export default function ModulePage({ params }: { params: Promise<{ id: string }>
         </div>
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Dark #082a1c Lead Metric Card */}
         <div className="flex flex-col justify-between rounded-[16px] bg-[var(--brand-ink,#082A1C)] p-6 text-white">
           <div>
@@ -87,7 +87,7 @@ export default function ModulePage({ params }: { params: Promise<{ id: string }>
       <section aria-labelledby="up-h">
         <h2 id="up-h" className="mb-3 font-display text-lg font-semibold tracking-[-0.02em]">Upcoming sessions</h2>
         {upcoming.length === 0 ? <Card className="text-muted">Nothing left to schedule.</Card> : (
-          <ul className="grid gap-3 sm:grid-cols-2">{upcoming.slice(0, 12).map((b) => <li key={b.id}><p className="mb-1 text-xs font-medium text-muted">{fmt(b.start.slice(0, 10))}</p><BlockCard block={b} module={m} onClick={() => setOpen(b)} /></li>)}</ul>
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">{upcoming.slice(0, 12).map((b) => <li key={b.id} className="min-w-0"><p className="mb-1 text-xs font-medium text-muted">{fmt(b.start.slice(0, 10))}</p><BlockCard block={b} module={m} onClick={() => setOpen(b)} /></li>)}</ul>
         )}
       </section>
       <BlockSheet block={open} module={m} onClose={() => setOpen(null)} />
