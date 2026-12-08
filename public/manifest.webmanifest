@@ -4,7 +4,7 @@
   "short_name": "Cramless",
   "description": "Your exam timetable, turned into a day-by-day study plan you can actually follow.",
   "start_url": "/app",
-  "scope": "/",
+  "scope": "/app",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#082A1C",

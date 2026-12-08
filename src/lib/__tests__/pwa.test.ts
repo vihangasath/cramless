@@ -21,7 +21,7 @@ describe("PWA assets & manifest", () => {
 
     expect(manifest.id).toBe("/app");
     expect(manifest.start_url).toBe("/app");
-    expect(manifest.scope).toBe("/");
+    expect(manifest.scope).toBe("/app");
     expect(manifest.display).toBe("standalone");
     expect(manifest.background_color).toMatch(/^#[0-9A-Fa-f]{6}$/);
     expect(manifest.theme_color).toMatch(/^#[0-9A-Fa-f]{6}$/);
