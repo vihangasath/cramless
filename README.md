@@ -1,61 +1,165 @@
-# Cramless — Claude Code build pack
+# Cramless
 
-A complete spec pack for building an exam-timetable → study-schedule web app with Claude Code.
-"Cramless" is a working name — rename it in `CLAUDE.md` and later in `src/config/site.ts`.
+**Your exam timetable, turned into a day-by-day study plan you can actually follow.**
 
-## How to use
+Cramless is a full-stack exam timetable and study schedule planner. Upload an exam timetable (PDF or screenshot), paste a table, or enter exams manually—answer a brief questionnaire per module—and get a deterministic, spaced-repetition study plan with one-tap replanning when life gets in the way.
 
-1. Create an empty project folder and copy **everything** from this pack into it (keep the folder structure,
-   including the hidden `.claude/` folder).
-2. Open the folder in Claude Code. It reads `CLAUDE.md` automatically, and the skills in `.claude/skills/` load
-   when relevant.
-3. Open `docs/12-BUILD-PLAN.md` and paste the **Phase 0** prompt. Continue phase by phase; don't skip the
-   acceptance checks.
-4. Open `design/palette-preview.html` in your browser to compare the six color palettes (light/dark) on a mini
-   dashboard. When you decide, note it in `docs/DECISIONS.md` and tell Claude Code to set the default palette.
-5. Optional: put your real timetable PDF next to its fixture as `fixtures/uom-b23s5-dec2026.pdf` for the
-   extraction eval (git-ignore it if you don't want it in the repo).
+---
 
-## What's inside
+## Key Features
 
+### Timetable Intake & Confirmation
+- **Multiple input modes**: Upload a PDF (up to 6 pages / 10 MB) or image (`PNG`, `JPEG`, `WebP`, `GIF`), paste a raw table, type exams manually, or load the built-in sample timetable.
+- **Validated AI extraction**: Optional server-side extraction via **Google Gemini** or **Anthropic Claude** (`src/app/api/extract-timetable/route.ts`), strictly validated with Zod (`src/schemas/extraction.ts`) and always presented for user review before scheduling.
+- **Shared extraction cache & rate limiting**: Built-in request rate limiting and optional Supabase-backed extraction caching (`public.timetable_cache`).
+
+### Deterministic Study Scheduling Engine
+- **Zero-LLM scheduling (`src/engine/`)**: Pure, deterministic TypeScript with no React, Next.js, or network imports—identical inputs always produce the identical study plan.
+- **Workload & priority modeling**: Factors in module credits, type, syllabus size, current coverage (`0–10`), difficulty, and target stance (`ace`, `solid`, `pass`, `drop-if-needed`).
+- **Study-science session mix**: Schedules `learn`, `practice`, `review`, `mock`, `final-revision`, and `buffer` (flex) blocks across your available study windows in your IANA timezone.
+- **Transparent triage & invariants**: When capacity is tight, lower-priority modules are scaled back transparently, and every generated plan is verified against strict structural invariants (`src/engine/invariants.ts`).
+- **Web Worker execution**: Plan generation and replanning run off the main thread (`src/workers/engine.worker.ts`).
+
+### Daily Workflow & Adaptive Replanning
+- **Dashboard (`/app`)**: Today's blocks, plan health gauge, module readiness rings, exam cluster alerts, weekly workload heatmap, and upcoming review sessions.
+- **Calendar (`/app/calendar`)**: Day, Week, and Agenda views with an interactive block inspection sheet.
+- **Modules (`/app/modules`)**: Per-module readiness breakdown, scheduled vs. completed hours, and difficulty/stance adjustments.
+- **Focus Timer (`/app/focus/[blockId]`)**: Distraction-free countdown timer with pause/resume and post-session check-in.
+- **One-tap replanning**: Log completed/missed sessions or mark a sick day; replanning freezes past and locked sessions and rebuilds only future days.
+
+### Exports, Auth & Cross-Platform Support
+- **1-click exports**: Download an iCalendar file (`.ics`), a styled multi-page A4 `task-list.pdf` generated client-side, or a full JSON backup (with JSON import and print support).
+- **Accounts & profile sync**: Email/password registration and login (`/register`, `/login`) with signed session cookies (`src/middleware.ts` protects `/start/*` and `/app/*`). Stores profiles in **Supabase Postgres** when configured, or automatically falls back to local **SQLite** (`.data/cramless.db` via `node:sqlite`) for zero-setup development.
+- **Theming & accessibility**: Light, Dark, and System modes across 7 color palettes (`forest-lime`, `focus-indigo`, `fresh-growth`, `warm-calm`, `paper-minimal`, `night-owl`, `ocean-coral`), optional readable font toggle, and WCAG 2.2 AA design tokens.
+- **PWA & Native Apps**: Installable Progressive Web App (`public/manifest.webmanifest`, service worker, `/offline` fallback) plus a **Tauri v2** wrapper (`src-tauri/`) with CI workflows for macOS (`.dmg`), Windows (`.exe`/`.msi`), and Android (`.apk`).
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 16 (App Router), React 19, TypeScript (`strict`) |
+| Styling | Tailwind CSS v4, CSS Design Tokens (`src/styles/tokens.css`), Motion |
+| State & Storage | Zustand, IndexedDB (`idb-keyval`), SQLite (`node:sqlite`) / Supabase Postgres |
+| Validation & Dates | Zod v4, `date-fns`, `date-fns-tz` |
+| AI Extraction | Google Gemini API & `@anthropic-ai/sdk` (server-side only) |
+| Testing | Vitest, `fast-check` (property tests), Testing Library, Playwright |
+| Desktop / Mobile | Tauri v2 (`src-tauri/`) + PWA (`public/sw.js`) |
+
+---
+
+## Getting Started
+
+### Prerequisites
+- **Node.js 22+** (required for built-in `node:sqlite` and CI compatibility)
+- **pnpm** (`pnpm@12.26.0` configured in `package.json`)
+- *(Optional)* **Rust toolchain** if building Tauri desktop/Android bundles locally
+
+### 1. Install dependencies
+
+```bash
+pnpm install
 ```
-CLAUDE.md                              ← project memory: rules, stack, commands, docs map
-docs/
-  01-PRODUCT-SPEC.md                   ← problem, users, journey, features (MVP → v2), metrics
-  02-ARCHITECTURE.md                   ← system design, API routes, why-not-a-local-model decision
-  03-DATA-MODEL.md                     ← Zod schemas for exams, modules, profile, plan, check-ins
-  04-SCHEDULING-ENGINE.md              ← the algorithm: workload, priority, triage, allocation, placement, replan, invariants
-  05-STUDY-SCIENCE.md                  ← evidence → engine rules & UI rules, technique playbook, references
-  06-TIMETABLE-EXTRACTION.md           ← AI extraction pipeline, prompt, schema, validation, eval
-  07-ONBOARDING-AND-WORKLOAD.md        ← module questionnaire (credits, type, size, 0–10 coverage…), time questions
-  08-UI-UX-GUIDELINES.md               ← principles, accessibility, microcopy, patterns, states
-  09-SCREENS-AND-FLOWS.md              ← every screen, flows, wireframes
-  10-DASHBOARD-SPEC.md                 ← dashboard widgets, layouts, widget contract, charts
-  11-DESIGN-SYSTEM.md                  ← tokens, type, components, session-type styling, theming
-  12-BUILD-PLAN.md                     ← 9 phases with paste-ready Claude Code prompts + acceptance criteria
-  13-TESTING-AND-QA.md                 ← test strategy, invariants, golden fixture expectations, E2E journeys
-  14-DEPLOYMENT-AND-OPERATIONS.md      ← env vars, costs, privacy, runbook, launch checklist
-  DECISIONS.md                         ← decision log (fill in as you go)
-design/
-  COMPETITOR-RESEARCH.md               ← similar apps, what to borrow/avoid, gap matrix, positioning
-  COLOR-PALETTES.md                    ← 6 palettes (light+dark, contrast-checked), module colors, brand references
-  DESIGN-IDEAS.md                      ← layout directions, signature visuals, micro-interactions, landing page…
-  tokens.reference.css                 ← ready-to-use CSS tokens for all palettes (Tailwind v4)
-  palette-preview.html                 ← open in a browser: live palette/dark-mode switcher on a mock dashboard
-fixtures/
-  uom-b23s5-dec2026.extracted.json     ← your timetable, hand-transcribed (all 29 rows, 6 programmes)
-  profile-it-student.json              ← example IT student with 9 modules (credits etc. are placeholders)
-.claude/skills/
-  scheduling-engine/SKILL.md
-  timetable-extraction/SKILL.md
-  study-science/SKILL.md
-  ui-design-system/SKILL.md
-  dashboard-widgets/SKILL.md
-  plan-verification/SKILL.md
+
+### 2. Configure environment variables
+
+Copy `.env.example` to `.env.local` and fill in any optional keys:
+
+```bash
+cp .env.example .env.local
 ```
 
-## Decisions still open (yours)
+| Variable | Required | Description |
+|---|---|---|
+| `GEMINI_API_KEY` | Optional | Enables AI timetable reading from PDFs/images using Gemini. |
+| `ANTHROPIC_API_KEY` | Optional | Enables AI timetable reading using Anthropic Claude. |
+| `LLM_PROVIDER` | Optional | `gemini` or `anthropic` (defaults to whichever key is set, Gemini first). |
+| `LLM_MODEL` | Optional | Override the default extraction model (e.g. `gemini-flash-latest`). |
+| `EXTRACTION_ENABLED` | Optional | Set to `false` to disable AI extraction (manual/paste/sample still work). |
+| `SESSION_SECRET` | Recommended in prod | Secret for signing auth session cookies (dev fallback used locally if omitted). |
+| `SUPABASE_URL` | Optional | Supabase project URL for Postgres persistence & shared extraction cache. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Optional | Server-only Supabase service-role key (falls back to local `.data/cramless.db` if omitted). |
+| `NEXT_PUBLIC_SITE_URL` | Optional | Canonical public URL for sitemap, robots, and Open Graph metadata. |
 
-- Final name, palette (A–F), typography (T1–T4), layout direction (1–3), signature visual — see `design/`.
-- Real module credits for the fixture profile.
-- Whether to ship accounts (Phase 7) before or after launch.
+> **Note:** Cramless runs fully out of the box without API keys or Supabase—manual entry, pasted tables, the sample timetable, local SQLite auth/profiles, and the scheduling engine all work locally.
+
+### 3. Run the development server
+
+```bash
+pnpm dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+---
+
+## Scripts
+
+| Command | Description |
+|---|---|
+| `pnpm dev` | Start the Next.js development server |
+| `pnpm build` | Create a production Next.js build |
+| `pnpm start` | Start the production server |
+| `pnpm lint` | Run ESLint and TypeScript type-checking (`tsc --noEmit`) |
+| `pnpm test` | Run all Vitest unit and property tests |
+| `pnpm test:engine` | Run scheduling engine tests only (`src/engine`) |
+| `pnpm check:plan` | Run the schedule invariant checker against fixtures (`scripts/check-plan.ts`) |
+| `pnpm eval:extract` | Evaluate timetable extraction accuracy against `fixtures/` (requires LLM API key) |
+| `pnpm e2e` | Run Playwright end-to-end tests |
+
+---
+
+## Project Structure
+
+```text
+.
+├── src/
+│   ├── app/                  # Next.js App Router pages & API routes
+│   │   ├── page.tsx          # Public landing page (plus /login, /register, /privacy, /offline)
+│   │   ├── start/            # Onboarding flow (upload, review, modules, time, generate)
+│   │   ├── app/              # Protected workspace: dashboard, calendar, modules, focus, settings
+│   │   └── api/              # /api/auth/*, /api/account, /api/profile, /api/extract-timetable
+│   ├── components/           # UI primitives, landing sections, onboarding, calendar, PWA
+│   ├── config/               # Site metadata and upload/rate limits (src/config/site.ts)
+│   ├── engine/               # Pure deterministic scheduling engine & invariant checker
+│   ├── lib/                  # ICS export, PDF task-list generator, parsers, helpers
+│   ├── schemas/              # Zod schemas (single source of truth for types)
+│   ├── server/               # Auth, SQLite/Supabase DB layer, rate limiter, LLM providers
+│   ├── store/                # Zustand store & persistence repository
+│   ├── styles/               # Design tokens (tokens.css) and landing styles
+│   └── workers/              # Web Worker wrapper for off-thread plan generation
+├── src-tauri/                # Tauri v2 desktop & mobile wrapper configuration
+├── supabase/                 # Postgres schema for Supabase deployment (schema.sql)
+├── fixtures/                 # Sample timetable & student profile fixtures for testing
+├── scripts/                  # CLI tools for plan invariant checks & extraction evals
+├── docs/                     # Product specs, architecture, study science, & design docs
+└── .github/workflows/        # CI workflow for macOS, Windows, and Android builds
+```
+
+---
+
+## Database & Native App Builds
+
+### Supabase Setup (Production Postgres)
+If deploying with Supabase instead of local SQLite, run [`supabase/schema.sql`](./supabase/schema.sql) once in the **Supabase SQL Editor** to create `timetable_cache`, `app_users`, `app_sessions`, and `study_profiles` with row-level security enabled.
+
+### Tauri Native Builds (macOS, Windows, Android)
+The [`.github/workflows/build-apps.yml`](./.github/workflows/build-apps.yml) workflow builds native wrappers via Tauri v2 on version tags (`v*`) or manual `workflow_dispatch`:
+- **macOS**: Universal `.dmg` (`aarch64-apple-darwin` + `x86_64-apple-darwin`)
+- **Windows**: `.exe` / `.msi` installer (`x86_64-pc-windows-msvc`)
+- **Android**: Debug or release `.apk`
+
+Set the `CRAMLESS_APP_URL` repository variable (or pass `app_url` on dispatch) to point the native wrapper at your hosted HTTPS deployment.
+
+---
+
+## Documentation
+
+Detailed specifications and design decisions live in [`docs/`](./docs) and [`CLAUDE.md`](./CLAUDE.md):
+- [`docs/01-PRODUCT-SPEC.md`](./docs/01-PRODUCT-SPEC.md) — Product scope and user journeys
+- [`docs/02-ARCHITECTURE.md`](./docs/02-ARCHITECTURE.md) — System design and API architecture
+- [`docs/04-SCHEDULING-ENGINE.md`](./docs/04-SCHEDULING-ENGINE.md) — Scheduling algorithm and invariants
+- [`docs/05-STUDY-SCIENCE.md`](./docs/05-STUDY-SCIENCE.md) — Evidence-based study rules
+- [`docs/11-DESIGN-SYSTEM.md`](./docs/11-DESIGN-SYSTEM.md) — Design tokens, palettes, and typography
+- [`docs/14-DEPLOYMENT-AND-OPERATIONS.md`](./docs/14-DEPLOYMENT-AND-OPERATIONS.md) — Deployment, costs, and privacy
