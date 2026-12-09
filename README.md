@@ -49,6 +49,56 @@ Cramless is a full-stack exam timetable and study schedule planner. Upload an ex
 
 ---
 
+## Architecture
+
+Cramless splits **messy input reading** (optional server-side LLM extraction) from **schedule computation** (100% deterministic TypeScript running locally in a Web Worker):
+
+```mermaid
+flowchart TB
+  subgraph Client["Client (Web / PWA / Tauri v2)"]
+    UI["Next.js App Router UI<br/>/start/*, /app/*, /login, /register"]
+    Store["Zustand Store + IndexedDB<br/>(src/store, idb-keyval)"]
+    Worker["Web Worker<br/>(src/workers/engine.worker.ts)"]
+    Engine["Pure Scheduling Engine<br/>(src/engine/: workload, priority,<br/>allocate, place, replan, invariants)"]
+    Exports["Local Exports<br/>(.ics, task-list.pdf, JSON)"]
+
+    UI <--> Store
+    UI --> Exports
+    Store -->|"generate / replan"| Worker
+    Worker -->|"validated Plan + diff"| Store
+    Worker --> Engine
+  end
+
+  subgraph Server["Next.js Server (Middleware & API Routes)"]
+    MW["Session Cookie Guard<br/>(src/middleware.ts)"]
+    ExtractAPI["/api/extract-timetable<br/>Rate limit + sniff + Zod repair"]
+    AuthAPI["/api/auth/* & /api/account"]
+    ProfileAPI["/api/profile"]
+  end
+
+  subgraph External["AI Providers & Persistence"]
+    LLM["Gemini / Anthropic API<br/>(src/server/llm/)"]
+    DB["DB & Cache Layer<br/>(src/server/db.ts, shared-cache.ts)"]
+    Supa["Supabase Postgres<br/>(app_users, app_sessions,<br/>study_profiles, timetable_cache)"]
+    SQLite["Local SQLite Fallback<br/>(.data/cramless.db)"]
+
+    DB -->|"when SUPABASE_* set"| Supa
+    DB -->|"local / fallback"| SQLite
+  end
+
+  UI -->|"route protection"| MW
+  UI -->|"upload PDF / image / text"| ExtractAPI
+  UI -->|"sign in / account"| AuthAPI
+  Store <-->|"profile & plan sync"| ProfileAPI
+
+  ExtractAPI -->|"cache lookup / store"| DB
+  ExtractAPI -->|"timetable extraction only"| LLM
+  AuthAPI --> DB
+  ProfileAPI --> DB
+```
+
+---
+
 ## Getting Started
 
 ### Prerequisites
