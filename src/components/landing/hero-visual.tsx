@@ -11,7 +11,7 @@ export function HeroSection() {
       <div className="lb-hero-split">
         {/* Dark Forest Left Column */}
         <div className="lb-hero-left">
-          <span className="lb-hero-pill">Exam-timetable → study-schedule planner</span>
+          <span className="lb-hero-pill">{site.name} · Exam-timetable → study-schedule planner</span>
           <h1 className="lb-h1 mt-6 max-w-[14ch]">
             Stop cramming blind. Turn your exam timetable into a calm plan
           </h1>

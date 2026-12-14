@@ -1,7 +1,10 @@
-/** Single source for the product name and limits. Never hard-code the name elsewhere. */
+/** Single source for the product name, SEO metadata defaults, and limits. Never hard-code the name elsewhere. */
 export const site = {
   name: "Cramless",
+  title: "Cramless — Exam Timetable & Study Schedule Planner",
   tagline: "Your exam timetable, turned into a plan you can actually follow.",
+  description:
+    "Cramless turns your university exam timetable PDF, screenshot, or table into a deterministic, spaced-repetition study schedule in seconds—with one-tap replanning.",
   defaultPalette: "forest-lime",
   limits: { maxUploadMb: 10, maxPdfPages: 6 },
 } as const;

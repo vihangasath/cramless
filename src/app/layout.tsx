@@ -3,15 +3,63 @@ import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "@/styles/tokens.css";
 import { ThemeProvider, themeInitScript } from "@/components/theme-provider";
 import { site } from "@/config/site";
+import { getSiteUrl, SEO_KEYWORDS } from "@/lib/seo";
 import { StoreBoot } from "@/components/store-boot";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 
+const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim();
+
 export const metadata: Metadata = {
-  title: site.name,
-  description: site.tagline,
+  metadataBase: new URL(getSiteUrl()),
+  title: {
+    default: site.title,
+    template: `%s | ${site.name}`,
+  },
+  description: site.description,
   applicationName: site.name,
+  keywords: SEO_KEYWORDS,
+  authors: [{ name: site.name }],
+  creator: site.name,
+  publisher: site.name,
+  category: "education",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "/",
+    siteName: site.name,
+    title: site.title,
+    description: site.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: site.title,
+    description: site.description,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  ...(googleVerification || bingVerification
+    ? {
+        verification: {
+          ...(googleVerification ? { google: googleVerification } : {}),
+          ...(bingVerification ? { other: { "msvalidate.01": bingVerification } } : {}),
+        },
+      }
+    : {}),
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [

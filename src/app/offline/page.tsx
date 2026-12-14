@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { BrandWordmark } from "@/components/brand-logo";
 import { OfflineActions } from "@/components/pwa/offline-actions";
 import { Card } from "@/components/ui/card";
-import { site } from "@/config/site";
+import { NOINDEX_NOFOLLOW_ROBOTS } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: `Offline — ${site.name}`,
+  title: "Offline",
   description: "Reconnect to the internet to open your Cramless study plan.",
+  robots: NOINDEX_NOFOLLOW_ROBOTS,
 };
 
 export default function OfflinePage() {

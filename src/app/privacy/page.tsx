@@ -1,10 +1,30 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import "@/styles/landing.css";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { LandingHeader } from "@/components/landing/landing-header";
+import { JsonLd } from "@/components/seo/json-ld";
 import { site } from "@/config/site";
+import { buildPrivacyJsonLd } from "@/lib/seo";
 
-export const metadata = { title: `Privacy · ${site.name}` };
+const PRIVACY_DESCRIPTION =
+  "How Cramless stores your exam timetable, study schedule, and check-ins locally in IndexedDB with memory-only timetable extraction.";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: PRIVACY_DESCRIPTION,
+  alternates: { canonical: "/privacy" },
+  openGraph: {
+    title: `Privacy Policy | ${site.name}`,
+    description: PRIVACY_DESCRIPTION,
+    url: "/privacy",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `Privacy Policy | ${site.name}`,
+    description: PRIVACY_DESCRIPTION,
+  },
+};
 
 const SECTIONS = [
   {
@@ -73,6 +93,7 @@ const SECTIONS = [
 export default function Privacy() {
   return (
     <div className="lb-landing">
+      <JsonLd data={buildPrivacyJsonLd()} />
       <LandingHeader />
 
       <main className="bg-[var(--lb-white)] py-[clamp(56px,7vw,120px)] transition-colors duration-300">
