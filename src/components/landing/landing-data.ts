@@ -2,9 +2,7 @@ import { site } from "@/config/site";
 
 export const NAV_LINKS = [
   { label: "How it works", href: "/#how-it-works" },
-  { label: "Why it works", href: "/#why-cramless" },
   { label: "Study science", href: "/#study-science" },
-  { label: "Modules", href: "/#modules" },
   { label: "Compare", href: "/#compare" },
   { label: "FAQ", href: "/#faq" },
   { label: "Privacy", href: "/privacy" },
@@ -140,57 +138,6 @@ export const SESSION_COLLAGE = [
     title: "Final revision & rest",
     description:
       "Full final-revision day (or post-exam evening up to 4 h for back-to-back papers), light morning review for afternoon exams, plus 2 h post-exam rest.",
-  },
-] as const;
-
-export const MODULE_TYPES = [
-  {
-    key: "theory",
-    name: "Theory",
-    rates: "1.0 h/lec · 15% practice · 15% review",
-    description:
-      "Structured concept skimming, closed-note elaboration, and spaced recall for lecture-dense courses.",
-    tone: "subtle",
-  },
-  {
-    key: "math",
-    name: "Math & Proofs",
-    rates: "1.6 h/lec · 35% practice · 15% review",
-    description:
-      "Highest practice ratio with problem solving scheduled from day one and interleaved question types.",
-    tone: "accent",
-  },
-  {
-    key: "programming",
-    name: "Programming",
-    rates: "1.4 h/lec · 30% practice · 12% review",
-    description:
-      "Hands-on coding drills and past-paper implementation placed alongside active concept recall.",
-    tone: "ink",
-  },
-  {
-    key: "mixed",
-    name: "Mixed",
-    rates: "1.3 h/lec · 25% practice · 15% review",
-    description:
-      "Balanced Learn, Practice, and spaced Review blocks for hybrid technical courses like AI.",
-    tone: "subtle",
-  },
-  {
-    key: "memorization",
-    name: "Memorization",
-    rates: "1.1 h/lec · 20% practice · 20% review",
-    description:
-      "Elevated +1/+3/+7 spaced-review share and blank-page recall cues for terminology-heavy modules.",
-    tone: "accent",
-  },
-  {
-    key: "practical",
-    name: "Practical & Lab",
-    rates: "1.2 h/lec · 25% practice · 12% review",
-    description:
-      "Applied lab walkthroughs, case drills, and timed practical exam preparation.",
-    tone: "ink",
   },
 ] as const;
 

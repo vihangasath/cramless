@@ -1,7 +1,7 @@
 import type { Block, Plan } from "@/schemas";
-import { buildDays, dayBusy, examInfos } from "./calendar";
+import { buildDays, dayBusy, examInfos, sleepHours } from "./calendar";
 import { LONG_BREAK_MIN, MIN_SLEEP_HOURS, STYLE } from "./constants";
-import { daysBetween, hhmmToMin, localParts } from "./time";
+import { daysBetween, minuteOn, toIso } from "./time";
 import type { EngineInput } from "./types";
 
 export interface Violation { rule: number; message: string; date?: string }
@@ -21,13 +21,14 @@ export function checkInvariants(input: EngineInput, plan: Plan, opts: { replan?:
   for (const e of exams) if (!examOf.has(e.moduleId)) examOf.set(e.moduleId, e);
 
   // 3b: sleep
-  const sleep = 24 - (hhmmToMin(profile.sleepTime) - hhmmToMin(profile.wakeTime)) / 60;
+  const sleep = sleepHours(profile);
   if (sleep < MIN_SLEEP_HOURS) v.push({ rule: 3, message: `Sleep window is only ${sleep.toFixed(1)} h` });
 
   for (const pd of plan.days) {
     const di = dayOf.get(pd.date);
     if (!di) continue;
-    const blocks = pd.blocks.map((b) => ({ b, s: localParts(b.start, tz).minute, e: localParts(b.end, tz).minute })).sort((a, c) => a.s - c.s);
+    // minutes after this day's midnight, so a session after midnight (late bedtime) is 1440+
+    const blocks = pd.blocks.map((b) => ({ b, s: minuteOn(b.start, pd.date, tz), e: minuteOn(b.end, pd.date, tz) })).sort((a, c) => a.s - c.s);
     // 1: overlaps, busy time, window
     for (let i = 0; i < blocks.length; i++) {
       const cur = blocks[i];
@@ -37,8 +38,13 @@ export function checkInvariants(input: EngineInput, plan: Plan, opts: { replan?:
       for (const busy of dayBusy(profile, pd.date, di.exams)) if (cur.s < busy.e && busy.s < cur.e) v.push({ rule: 1, date: pd.date, message: `Block overlaps a meal, commitment or exam: ${cur.b.id}` });
     }
     // 3: daily cap
+    // locked (checked-in) blocks and blocks that had already started when replanning are a record of what
+    // happened and may exceed a cap that changed since (a sick day); the engine may only add work up to the cap
     const total = blocks.reduce((a, x) => a + mins(x.b), 0);
-    if (total > di.capH * 60 + 1) v.push({ rule: 3, date: pd.date, message: `${(total / 60).toFixed(2)} h planned, cap ${di.capH} h` });
+    const historyMin = blocks
+      .filter((x) => x.b.locked || (input.from && pd.date === input.from.date && x.s < input.from.minute))
+      .reduce((a, x) => a + mins(x.b), 0);
+    if (total > Math.max(di.capH * 60, historyMin) + 1) v.push({ rule: 3, date: pd.date, message: `${(total / 60).toFixed(2)} h planned, cap ${di.capH} h` });
     // 8: consecutive same module / run length (regular blocks only)
     let run = 0, same = 0;
     for (let i = 0; i < blocks.length; i++) {
@@ -60,9 +66,7 @@ export function checkInvariants(input: EngineInput, plan: Plan, opts: { replan?:
     if (!b.moduleId || b.locked) continue;
     const ex = examOf.get(b.moduleId);
     if (!ex) continue;
-    const p = localParts(b.start, tz);
-    const delta = daysBetween(ex.date, p.date);
-    if (delta > 0 || (delta === 0 && localParts(b.end, tz).minute > ex.startMin)) v.push({ rule: 2, date: pd.date, message: `${b.id} is after the exam starts` });
+    if (new Date(b.end).getTime() > new Date(toIso(ex.date, ex.startMin, tz)).getTime()) v.push({ rule: 2, date: pd.date, message: `${b.id} is after the exam starts` });
   }
 
   if (!opts.replan) {

@@ -1,16 +1,16 @@
 import type { Block, Day, Module, Plan, ReasonCodeT } from "@/schemas";
 import { allocate, type AllocJob } from "./allocate";
-import { buildDays, examInfos } from "./calendar";
+import { buildDays, examInfos, sleepHours, studyParts } from "./calendar";
 import {
-  CLUSTER_PRELOAD_SHARE, CLUSTER_SIZE, CLUSTER_WINDOW_DAYS, ENGINE_VERSION, MIN_BUFFER_RATIO, MIN_SLEEP_HOURS, STYLE, energyAt,
+  CLUSTER_PRELOAD_SHARE, CLUSTER_SIZE, CLUSTER_WINDOW_DAYS, ENGINE_VERSION, LONG_BREAK_MIN, MIN_BUFFER_RATIO, MIN_SLEEP_HOURS, STYLE, energyAt,
 } from "./constants";
 import { STANCE_LABEL } from "./explain";
 import { firstDeficit, triage, type FeasModule } from "./feasibility";
 import { floorHours, priorityWeights } from "./priority";
 import { placeDay } from "./place";
-import { capacityHU, reserve, type ReserveModule } from "./reserve";
+import { capacityHU, reserve, type ReserveDone, type ReserveModule } from "./reserve";
 import { sessionize, splitHU, type BlockSpec } from "./sessions";
-import { daysBetween, hashOf, hhmmToMin, localParts, minToHHmm, round15h, toIso } from "./time";
+import { daysBetween, hashOf, minToHHmm, minuteOn, round15h, toIso } from "./time";
 import { EngineInputError, type EngineInput } from "./types";
 import { estimateWorkload } from "./workload";
 
@@ -25,8 +25,7 @@ const stepsToText = (stance: string) =>
 export function generatePlan(input: EngineInput): Plan {
   const { profile, modules } = input;
   const tz = profile.timezone;
-  const sleepHours = 24 - (hhmmToMin(profile.sleepTime) - hhmmToMin(profile.wakeTime)) / 60;
-  if (sleepHours < MIN_SLEEP_HOURS) throw new EngineInputError("Your wake and sleep times leave less than 7 hours of sleep.", "SLEEP");
+  if (sleepHours(profile) < MIN_SLEEP_HOURS) throw new EngineInputError("Your wake and sleep times leave less than 7 hours of sleep.", "SLEEP");
   const { h, b } = STYLE[profile.blockStyle];
   const startDate = input.from?.date ?? profile.planStart;
   const fromMinute = input.from?.minute ?? 0;
@@ -48,13 +47,18 @@ export function generatePlan(input: EngineInput): Plan {
   });
   if (!exams.length) return empty();
 
-  // fixed busy time from frozen blocks later today (replan)
+  // replan: frozen blocks (started, checked in or pinned — today or on later days) are fixed busy time.
+  // Ones still ahead get a long break on both sides so new blocks never chain onto them (rule 8).
   const extraBusy: Record<string, { s: number; e: number }[]> = {};
   for (const f of input.frozen ?? []) {
-    const s = localParts(f.start, tz), e = localParts(f.end, tz);
-    if (s.date === startDate) (extraBusy[s.date] ??= []).push({ s: s.minute, e: e.minute + b });
+    const s = studyParts(f.start, profile), e = { minute: minuteOn(f.end, s.date, tz) };
+    if (s.date < startDate) continue;
+    const ahead = s.date > startDate || s.minute >= fromMinute;
+    (extraBusy[s.date] ??= []).push(ahead ? { s: s.minute - LONG_BREAK_MIN, e: e.minute + LONG_BREAK_MIN } : { s: s.minute, e: e.minute + b });
   }
-  const days = buildDays(profile, exams, input.closedDates ?? [], startDate, extraBusy, fromMinute);
+  // an exam that already finished today still shapes today (exam-day cap, post-exam rest), it just needs no study
+  const calendarExams = allExams.filter((e) => e.date >= startDate);
+  const days = buildDays(profile, calendarExams, input.closedDates ?? [], startDate, extraBusy, fromMinute);
   const warnings: Plan["warnings"] = [];
 
   // module contexts (first upcoming exam per module)
@@ -83,9 +87,20 @@ export function generatePlan(input: EngineInput): Plan {
     const c = ctx.get(m.id)!;
     return { moduleId: m.id, exam: c.exam, examDay: c.examDay, needH: c.needH, mockMin: c.mockMin, name: m.name };
   });
-  const res = reserve(days, reserveMods, h, b);
-  // frozen blocks later today still count against today's cap
-  for (const f of input.frozen ?? []) res.usedMin[0] += (new Date(f.end).getTime() - new Date(f.start).getTime()) / 60000;
+  // replan: frozen blocks already use their day's cap, and final revision / morning reviews already done or
+  // checked in must not be reserved a second time
+  const done: ReserveDone = { usedMin: days.map(() => 0), revisionMin: new Map(), morningReview: new Set() };
+  for (const f of input.frozen ?? []) {
+    const d = days.findIndex((x) => x.date === studyParts(f.start, profile).date);
+    if (d < 0) continue;
+    const len = (new Date(f.end).getTime() - new Date(f.start).getTime()) / 60000;
+    done.usedMin[d] += len;
+    if (!f.moduleId || f.status === "skipped") continue;
+    const key = `${d}|${f.moduleId}`;
+    if (f.type === "final-revision") done.revisionMin.set(key, (done.revisionMin.get(key) ?? 0) + len);
+    else if (f.type === "review" && f.reasons.includes("FINAL_REVISION")) done.morningReview.add(key);
+  }
+  const res = reserve(days, reserveMods, h, b, done);
   const capHU = capacityHU(days, res, h, b);
   const bufferFor = (d: number, ratio: number) => (days[d].exams.length || capHU[d] <= 0 ? 0 : Math.round(capHU[d] * ratio));
 
@@ -199,8 +214,7 @@ export function generatePlan(input: EngineInput): Plan {
     }
   });
   for (const f of input.frozen ?? []) {
-    const s = localParts(f.start, tz);
-    const d = days.findIndex((x) => x.date === s.date);
+    const d = days.findIndex((x) => x.date === studyParts(f.start, profile).date);
     if (d >= 0) blocksByDay[d].push(f);
   }
 

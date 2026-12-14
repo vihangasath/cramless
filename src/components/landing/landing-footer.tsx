@@ -52,11 +52,6 @@ export function LandingFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/#why-cramless" className="transition-colors hover:text-[#cdff8c]">
-                  Why it works
-                </Link>
-              </li>
-              <li>
                 <Link href="/#study-science" className="transition-colors hover:text-[#cdff8c]">
                   Study science
                 </Link>
@@ -74,11 +69,6 @@ export function LandingFooter() {
             </ul>
 
             <ul className="space-y-2.5 text-[14px] text-white/80">
-              <li>
-                <Link href="/#modules" className="transition-colors hover:text-[#cdff8c]">
-                  Module types
-                </Link>
-              </li>
               <li>
                 <Link href="/#example-plan" className="transition-colors hover:text-[#cdff8c]">
                   Sample benchmark

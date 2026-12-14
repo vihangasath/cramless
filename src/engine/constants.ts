@@ -42,7 +42,7 @@ export const STYLE: Record<BlockStyleT, { h: number; b: number }> = {
 
 /** relative focus per hour band: 2 high, 1 medium, 0 low. Bands: [from, to) in minutes since midnight. */
 export function energyAt(chronotype: ChronotypeT, minute: number): 0 | 1 | 2 {
-  const h = minute / 60;
+  const h = Math.min(minute, 1439) / 60; // after midnight (a late bedtime) counts as late evening
   const table: Record<ChronotypeT, Array<[number, number, 0 | 1 | 2]>> = {
     morning: [[0, 11.5, 2], [11.5, 14, 1], [14, 16, 0], [16, 19, 1], [19, 24, 0]],
     neutral: [[0, 11.5, 2], [11.5, 14, 1], [14, 16, 0], [16, 19, 2], [19, 24, 1]],

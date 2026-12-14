@@ -522,44 +522,6 @@
   box-shadow: 0 20px 44px rgba(8, 42, 28, 0.22);
 }
 
-/* Dark Bento Section */
-.lb-bento-section {
-  background-color: var(--lb-dark-panel);
-  color: #ffffff;
-  border-top: 1px solid var(--lb-dark-border);
-  border-radius: var(--lb-r-32) var(--lb-r-32) 0 0;
-  margin-top: -40px;
-  padding-block: var(--lb-section-pad);
-  box-shadow: 0 -24px 60px rgba(8, 42, 28, 0.22);
-  position: relative;
-  z-index: 2;
-}
-
-@media (min-width: 1440px) {
-  .lb-bento-section {
-    border-radius: var(--lb-r-40) var(--lb-r-40) 0 0;
-  }
-}
-
-.lb-bento-card {
-  border-radius: var(--lb-r-16);
-  padding: clamp(20px, 2.2vw, 32px);
-  color: #082a1c;
-  overflow: hidden;
-  transition: transform 0.28s var(--lb-ease);
-}
-
-.lb-bento-card:hover {
-  transform: translateY(-2px);
-}
-
-.lb-bento-stage {
-  background-color: #ffffff;
-  border-radius: var(--lb-r-12);
-  padding: clamp(16px, 2vw, 24px);
-  border: 1px solid rgba(8, 42, 28, 0.08);
-}
-
 /* Reassurance Split */
 .lb-reassurance {
   background-color: var(--lb-dark-panel);
@@ -591,67 +553,6 @@
     border-radius: 0 var(--lb-r-32) var(--lb-r-32) 0;
     margin-right: -32px;
   }
-}
-
-/* Horizontal Module Strip */
-.lb-strip-track {
-  display: flex;
-  gap: 20px;
-  overflow-x: auto;
-  padding-inline: var(--lb-page-pad);
-  padding-bottom: 16px;
-  scroll-snap-type: x proximity;
-  scrollbar-width: thin;
-}
-
-.lb-strip-card {
-  flex: 0 0 min(372px, 84vw);
-  scroll-snap-align: start;
-  border-radius: var(--lb-r-12);
-  overflow: hidden;
-  border: 1px solid var(--lb-subtle);
-  background: var(--lb-surface);
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.28s var(--lb-ease), background-color 280ms var(--lb-ease), border-color 280ms ease;
-}
-
-.lb-strip-card:hover {
-  transform: translateY(-3px);
-}
-
-.lb-strip-top {
-  height: 40px;
-}
-
-.lb-strip-body {
-  margin-top: -16px;
-  border-radius: var(--lb-r-12) var(--lb-r-12) 0 0;
-  background-color: var(--lb-surface);
-  padding: 24px;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 290px;
-  transition: background-color 280ms var(--lb-ease);
-}
-
-.lb-strip-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 999px;
-  background-color: var(--lb-subtle);
-  color: var(--lb-ink);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.25s ease, color 0.25s ease;
-}
-
-.lb-strip-card:hover .lb-strip-icon {
-  background-color: var(--lb-accent);
-  color: #082a1c;
 }
 
 /* Comparison Table */

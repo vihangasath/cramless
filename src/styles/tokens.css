@@ -22,19 +22,20 @@
   --warning: #B45309;
   --danger: #C53030;
   --info: #1D4ED8;
-  /* module scale (light) — use as border/icon/dot; block fill = color-mix 14% into surface */
-  --module-0: #5B6CFF; /* Indigo */
-  --module-1: #0D9488; /* Teal */
-  --module-2: #D97706; /* Amber */
-  --module-3: #E11D48; /* Rose */
-  --module-4: #7C3AED; /* Violet */
-  --module-5: #0284C7; /* Sky */
-  --module-6: #65A30D; /* Lime */
-  --module-7: #EA580C; /* Orange */
-  --module-8: #C026D3; /* Fuchsia */
-  --module-9: #059669; /* Emerald */
-  --module-10: #475569; /* Slate */
-  --module-11: #A16207; /* Gold */
+  /* module scale (light): shades of green to match the forest-lime UI. Neighbouring indices alternate hue and
+     lightness so modules next to each other stay distinct. Use as border/icon/dot; block fill = color-mix 14% into surface */
+  --module-0: #0F5132; /* Forest */
+  --module-1: #5C8F0E; /* Lime */
+  --module-2: #059669; /* Emerald */
+  --module-3: #166534; /* Pine */
+  --module-4: #3F7D20; /* Leaf */
+  --module-5: #0B7A6E; /* Sea green */
+  --module-6: #2F6B12; /* Moss */
+  --module-7: #13803F; /* Clover */
+  --module-8: #4D6B0B; /* Olive */
+  --module-9: #047857; /* Jade */
+  --module-10: #1F5F3A; /* Fern */
+  --module-11: #0E8A55; /* Mint */
   /* default palette (forest-lime, light — LegacyBridge system) */
   --bg: #FFFFFF;
   --surface: #F4F7F9;
@@ -61,18 +62,18 @@
   --warning: #FBBF24;
   --danger: #F87171;
   --info: #60A5FA;
-  --module-0: #8C98FF;
-  --module-1: #2DD4BF;
-  --module-2: #FBBF24;
-  --module-3: #FB7185;
-  --module-4: #A78BFA;
-  --module-5: #38BDF8;
-  --module-6: #A3E635;
-  --module-7: #FB923C;
-  --module-8: #E879F9;
-  --module-9: #34D399;
-  --module-10: #94A3B8;
-  --module-11: #FACC15;
+  --module-0: #CDFF8C;
+  --module-1: #34D399;
+  --module-2: #A3E635;
+  --module-3: #4ADE80;
+  --module-4: #6EE7B7;
+  --module-5: #BEF264;
+  --module-6: #22C55E;
+  --module-7: #5EEAD4;
+  --module-8: #86EFAC;
+  --module-9: #84CC16;
+  --module-10: #A7F3D0;
+  --module-11: #D9F99D;
   --bg: #051A11;
   --surface: #082A1C;
   --surface-2: #0F3A28;

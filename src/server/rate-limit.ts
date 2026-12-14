@@ -1,3 +1,7 @@
+/** Best-effort client address for rate-limit keys (first proxy hop, as set by the hosting platform). */
+export const clientIp = (req: Request): string =>
+  req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip")?.trim() || "local";
+
 /** In-memory sliding-window limiter. Fine for one server instance; swap for Upstash/Vercel KV in production. */
 const hits = new Map<string, number[]>();
 const MAX_KEYS = 5000;

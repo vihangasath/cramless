@@ -14,13 +14,27 @@ export const blockMinutes = (b: Block) => (new Date(b.end).getTime() - new Date(
 export const allBlocks = (plan: Plan | null): Block[] => (plan ? plan.days.flatMap((d) => d.blocks) : []);
 const ms = (iso: string) => new Date(iso).getTime();
 
-export const todayOf = (c: Pick<Ctx, "tz" | "now">) => localParts(c.now.toISOString(), c.tz).date;
+const dayMaps = new WeakMap<Plan, Map<string, string>>();
+/** The plan day a block belongs to: a session after midnight (late bedtime) belongs to the evening before. */
+export function blockDate(plan: Plan | null, b: Block): string {
+  if (!plan) return b.start.slice(0, 10);
+  let m = dayMaps.get(plan);
+  if (!m) dayMaps.set(plan, (m = new Map(plan.days.flatMap((d) => d.blocks.map((x) => [x.id, d.date] as const)))));
+  return m.get(b.id) ?? b.start.slice(0, 10);
+}
+
+/** Today's date — still yesterday after midnight while yesterday's late sessions are running or ahead. */
+export const todayOf = (c: Pick<Ctx, "tz" | "now"> & { plan?: Plan | null }) => {
+  const t = localParts(c.now.toISOString(), c.tz).date;
+  const prev = c.plan?.days.find((d) => d.date === addDays(t, -1));
+  return prev?.blocks.some((b) => b.type !== "buffer" && ms(b.end) > c.now.getTime()) ? prev.date : t;
+};
 export const minuteOf = (c: Pick<Ctx, "tz" | "now">) => localParts(c.now.toISOString(), c.tz).minute;
 export const hhmm = (iso: string) => iso.slice(11, 16);
 
 export const selectTodayBlocks = (c: Ctx): Block[] => {
   const t = todayOf(c);
-  return allBlocks(c.plan).filter((b) => b.start.slice(0, 10) === t).sort((a, b) => a.start.localeCompare(b.start));
+  return allBlocks(c.plan).filter((b) => blockDate(c.plan, b) === t).sort((a, b) => a.start.localeCompare(b.start));
 };
 
 export type NowState =
@@ -33,10 +47,14 @@ export type NowState =
 
 export function selectNowState(c: Ctx): NowState {
   const t = todayOf(c);
-  const exam = c.exams.find((e) => localParts(e.start, c.tz).date === t);
   const nowMs = c.now.getTime();
-  if (exam && nowMs < ms(exam.end)) return { kind: "exam", exam };
-  const blocks = selectTodayBlocks(c).filter((b) => b.type !== "buffer" || true);
+  // the next exam today that hasn't finished (two exams on one day: show the afternoon one after the morning one ends)
+  const exam = c.exams
+    .filter((e) => localParts(e.start, c.tz).date === t && nowMs < ms(e.end))
+    .sort((a, b) => a.start.localeCompare(b.start))[0];
+  const blocks = selectTodayBlocks(c);
+  // ...unless a session is still planned before it (the light review on the morning of an afternoon exam)
+  if (exam && !blocks.some((b) => b.status === "planned" && ms(b.end) > nowMs && ms(b.end) <= ms(exam.start))) return { kind: "exam", exam };
   const cur = blocks.find((b) => ms(b.start) <= nowMs && nowMs < ms(b.end) && b.status === "planned");
   if (cur) return { kind: "now", block: cur, elapsed: (nowMs - ms(cur.start)) / 60000 };
   const next = blocks.find((b) => ms(b.start) > nowMs && b.status === "planned");
@@ -46,7 +64,7 @@ export function selectNowState(c: Ctx): NowState {
     if (prevEnd && nowMs - ms(prevEnd.end) < 15 * 60000 && gap <= 20) return { kind: "break", until: next.start, next };
     return { kind: "next", block: next, inMinutes: Math.round(gap) };
   }
-  const tomorrow = allBlocks(c.plan).filter((b) => b.start.slice(0, 10) > t && b.status === "planned").sort((a, b) => a.start.localeCompare(b.start))[0] ?? null;
+  const tomorrow = allBlocks(c.plan).filter((b) => blockDate(c.plan, b) > t && b.status === "planned").sort((a, b) => a.start.localeCompare(b.start))[0] ?? null;
   return blocks.length || tomorrow ? { kind: "done", tomorrow } : { kind: "none" };
 }
 
@@ -121,12 +139,14 @@ export interface ReplanTrigger { should: boolean; reason: string }
 export function selectReplanTrigger(c: Ctx): ReplanTrigger {
   const t = todayOf(c);
   const ci = latestCheckIns(c.checkIns);
-  const today = selectTodayBlocks(c);
+  // only what happened since the plan was last built: a replan has already absorbed anything earlier
+  const since = c.plan ? ms(c.plan.generatedAt) : 0;
+  const today = selectTodayBlocks(c).filter((b) => ms(b.start) >= since);
   const skippedToday = today.filter((b) => ci.get(b.id)?.status === "skipped").length;
   if (skippedToday >= 2) return { should: true, reason: "A few sessions today didn't happen." };
   const short = new Map<string, number>();
   for (const b of allBlocks(c.plan)) {
-    if (!b.moduleId || b.type === "buffer" || ms(b.end) > c.now.getTime() || b.start.slice(0, 10) > t) continue;
+    if (!b.moduleId || b.type === "buffer" || ms(b.start) < since || ms(b.end) > c.now.getTime() || blockDate(c.plan, b) > t) continue;
     const k = ci.get(b.id);
     if (k) short.set(b.moduleId, (short.get(b.moduleId) ?? 0) + (blockMinutes(b) * (1 - k.completedFraction)) / 60);
   }
@@ -144,7 +164,7 @@ export function selectWeekHeat(c: Ctx, days = 14): HeatDay[] {
   const blocks = allBlocks(c.plan);
   return Array.from({ length: days }, (_, i) => {
     const date = addDays(today, i);
-    const bs = blocks.filter((b) => b.start.slice(0, 10) === date && b.type !== "buffer");
+    const bs = blocks.filter((b) => blockDate(c.plan, b) === date && b.type !== "buffer");
     return {
       date, isToday: i === 0, exam: c.exams.some((e) => localParts(e.start, c.tz).date === date),
       plannedH: bs.reduce((a, b) => a + blockMinutes(b), 0) / 60,

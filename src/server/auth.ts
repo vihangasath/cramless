@@ -89,7 +89,11 @@ export async function getAuthenticatedUser(req?: Request): Promise<AuthUser | nu
       const idx = part.indexOf("=");
       if (idx === -1) continue;
       if (part.slice(0, idx).trim() === SESSION_COOKIE_NAME) {
-        rawCookie = decodeURIComponent(part.slice(idx + 1).trim());
+        try {
+          rawCookie = decodeURIComponent(part.slice(idx + 1).trim());
+        } catch {
+          return null; // malformed cookie: treat as signed out instead of a 500
+        }
         break;
       }
     }

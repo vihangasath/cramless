@@ -15,7 +15,7 @@ import { downloadPlanIcs } from "@/lib/ics";
 import { downloadTaskListPdf } from "@/lib/task-list-pdf";
 import { useCtx } from "@/lib/use-ctx";
 import { useApp } from "@/store";
-import { allBlocks, hhmm, todayOf } from "@/store/selectors";
+import { allBlocks, blockDate, hhmm, todayOf } from "@/store/selectors";
 import { cn } from "@/lib/utils";
 import type { Block } from "@/schemas";
 
@@ -38,7 +38,9 @@ export default function CalendarPage() {
   const examsOn = (d: string) => c.exams.filter((e) => localParts(e.start, c.tz).date === d);
   const step = view === "week" ? 7 : 1;
   const days = view === "week" ? Array.from({ length: 7 }, (_, i) => addDays(mondayOf(cur), i)) : [cur];
-  const agenda = blocks.filter((b) => b.start.slice(0, 10) >= today).reduce<Record<string, Block[]>>((acc, b) => { (acc[b.start.slice(0, 10)] ??= []).push(b); return acc; }, {});
+  // a session after midnight (late bedtime) is listed under the evening it belongs to
+  const dayOf = (b: Block) => blockDate(c.plan, b);
+  const agenda = blocks.filter((b) => dayOf(b) >= today).reduce<Record<string, Block[]>>((acc, b) => { (acc[dayOf(b)] ??= []).push(b); return acc; }, {});
 
   const dayColumn = (d: string) => (
     <section
@@ -62,8 +64,8 @@ export default function CalendarPage() {
           <span className="text-[var(--brand-lime,#CDFF8C)]">Exam</span> · {mod(e.moduleId)?.code} {hhmm(e.start)}–{hhmm(e.end)}
         </div>
       ))}
-      {blocks.filter((b) => b.start.slice(0, 10) === d).map((b) => <BlockCard key={b.id} block={b} module={mod(b.moduleId)} compact={view === "week"} onClick={() => setOpen(b)} />)}
-      {!blocks.some((b) => b.start.slice(0, 10) === d) && !examsOn(d).length && <p className="text-[13px] text-muted">Free</p>}
+      {blocks.filter((b) => dayOf(b) === d).map((b) => <BlockCard key={b.id} block={b} module={mod(b.moduleId)} compact={view === "week"} onClick={() => setOpen(b)} />)}
+      {!blocks.some((b) => dayOf(b) === d) && !examsOn(d).length && <p className="text-[13px] text-muted">Free</p>}
     </section>
   );
 

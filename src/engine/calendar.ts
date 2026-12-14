@@ -2,7 +2,7 @@ import type { Exam, Module, Profile } from "@/schemas";
 import {
   EXAM_DAY_MAX_HOURS, EXAM_TRAVEL_BEFORE_MIN, POST_EXAM_REST_MIN, WAKE_BUFFER_MIN, WIND_DOWN_MIN,
 } from "./constants";
-import { addDays, daysBetween, hhmmToMin, localParts, weekdayOf } from "./time";
+import { addDays, daysBetween, hhmmToMin, localParts, minuteOn, weekdayOf } from "./time";
 import type { DayInfo, ExamInfo, Interval } from "./types";
 import { subtract } from "./intervals";
 
@@ -38,8 +38,35 @@ export function dayBusy(profile: Profile, date: string, exams: ExamInfo[]): Inte
   return busy;
 }
 
+/** Bedtime as minutes after the wake day's midnight: "00:30" with a 08:00 wake is 1470 (next day), not 30. */
+export function sleepMinute(profile: Pick<Profile, "wakeTime" | "sleepTime">): number {
+  const wake = hhmmToMin(profile.wakeTime);
+  const sleep = hhmmToMin(profile.sleepTime);
+  return sleep <= wake ? sleep + 1440 : sleep;
+}
+
+/** Hours between bedtime and the next wake-up. */
+export const sleepHours = (profile: Pick<Profile, "wakeTime" | "sleepTime">): number =>
+  24 - (sleepMinute(profile) - hhmmToMin(profile.wakeTime)) / 60;
+
+/** Study window for a day, in minutes after that day's midnight. A bedtime after midnight runs past 1440: with a
+ * 02:00 bedtime the day's last session can end at 01:15 (1515) and still belongs to the evening before. */
 export function studyWindow(profile: Profile): Interval {
-  return { s: hhmmToMin(profile.wakeTime) + WAKE_BUFFER_MIN, e: hhmmToMin(profile.sleepTime) - WIND_DOWN_MIN };
+  return { s: hhmmToMin(profile.wakeTime) + WAKE_BUFFER_MIN, e: sleepMinute(profile) - WIND_DOWN_MIN };
+}
+
+/**
+ * The study day an ISO moment belongs to, and its minute on that day. Between midnight and bedtime (when the
+ * bedtime is after midnight) that is the previous day, minute 1440+: 00:30 on Tue → Mon, 1470.
+ */
+export function studyParts(iso: string, profile: Profile): { date: string; minute: number } {
+  const p = localParts(iso, profile.timezone);
+  const tail = sleepMinute(profile) - 1440; // minutes after midnight the previous day still runs
+  if (tail > 0 && p.minute < tail && p.minute < hhmmToMin(profile.wakeTime)) {
+    const date = addDays(p.date, -1);
+    return { date, minute: minuteOn(iso, date, profile.timezone) };
+  }
+  return p;
 }
 
 export function buildDays(

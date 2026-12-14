@@ -1,5 +1,5 @@
 import type { Block, CheckIn, Plan, PlanDocument } from "@/schemas";
-import { studyWindow } from "./calendar";
+import { studyParts, studyWindow } from "./calendar";
 import { addDays, hashOf, localParts, round15h } from "./time";
 import { generatePlan } from "./generate";
 import type { EngineInput } from "./types";
@@ -41,10 +41,15 @@ export function replan(doc: PlanDocument, now: string, opts: { closeToday?: bool
   const tz = doc.profile.timezone;
   const win = studyWindow(doc.profile);
   const parts = localParts(now, tz);
-  let from = { date: parts.date, minute: Math.min(1440, Math.ceil(parts.minute / 15) * 15) };
-  if (from.minute >= win.e) from = { date: addDays(from.date, 1), minute: 0 };
+  // 00:30 with a 02:00 bedtime is still the previous study day (minute 1470), so tonight's last sessions are kept
+  const sp = studyParts(now, doc.profile);
+  let from = { date: sp.date, minute: Math.ceil(sp.minute / 15) * 15 };
+  if (from.minute >= win.e) from = { date: addDays(sp.date, 1), minute: 0 };
 
   const old = applyCheckIns(doc.plan, doc.checkIns);
+  // the day a block belongs to (a session after midnight belongs to the evening before)
+  const dayOf = new Map(old.days.flatMap((d) => d.blocks.map((b) => [b.id, d.date] as const)));
+  const blockDay = (b: Block) => dayOf.get(b.id) ?? studyParts(b.start, doc.profile).date;
   const closed = [...(doc.closedDates ?? [])];
   if (opts.closeToday && !closed.includes(parts.date)) closed.push(parts.date);
 
@@ -59,14 +64,28 @@ export function replan(doc: PlanDocument, now: string, opts: { closeToday?: bool
   }
 
   const nowMs = new Date(now).getTime();
-  const isFrozen = (b: Block) => new Date(b.start).getTime() <= nowMs || b.locked || b.status !== "planned";
-  const frozenToday = old.days.filter((d) => d.date === from.date || d.date === parts.date).flatMap((d) => d.blocks).filter(isFrozen).filter((b) => localParts(b.start, tz).date === from.date);
+  // started before now (one starting exactly now hasn't started), checked in, or pinned
+  const isFrozen = (b: Block) => new Date(b.start).getTime() < nowMs || b.locked || b.status !== "planned";
+  // everything from the replan start onwards that must stay put: started already, or checked in / pinned —
+  // including sessions on later days that were checked in ahead of time (rule 10)
+  const frozen = old.days.flatMap((d) => d.blocks).filter(isFrozen).filter((b) => blockDay(b) >= from.date);
 
-  const input: EngineInput = { ...inputFromDoc(doc, now), closedDates: closed, from, creditHours: credit, extraHours: extra, frozen: frozenToday };
+  const input: EngineInput = { ...inputFromDoc(doc, now), closedDates: closed, from, creditHours: credit, extraHours: extra, frozen };
   const fresh = generatePlan(input);
 
   const keptDays = old.days.filter((d) => d.date < from.date);
   const days = [...keptDays, ...fresh.days];
+  // safety net for rule 10: a frozen block the fresh plan has no day for (e.g. nothing left to plan after the
+  // last exam) keeps its old day instead of disappearing
+  const placed = new Set(fresh.days.flatMap((d) => d.blocks.map((b) => b.id)));
+  for (const f of frozen.filter((x) => !placed.has(x.id))) {
+    const date = blockDay(f);
+    const day = days.find((d) => d.date === date);
+    if (day) day.blocks = [...day.blocks, f].sort((a, c) => a.start.localeCompare(c.start));
+    else days.push({ ...old.days.find((d) => d.date === date)!, blocks: [f] });
+  }
+  days.sort((a, c) => a.date.localeCompare(c.date));
+  for (let i = 1; i < days.length; i++) if (days[i].date === days[i - 1].date) throw new Error(`replan: duplicate day ${days[i].date}`);
   const modules = old.modules.map((s) => {
     const upd = fresh.modules.find((m) => m.moduleId === s.moduleId);
     const blocks = days.flatMap((d) => d.blocks).filter((b) => b.moduleId === s.moduleId);
@@ -76,7 +95,7 @@ export function replan(doc: PlanDocument, now: string, opts: { closeToday?: bool
   const plan: Plan = { ...fresh, days, modules, id: `plan-${hashOf([fresh.inputsHash, now])}` };
 
   // diff of the not-yet-happened part
-  const future = (p: Plan) => p.days.flatMap((d) => d.blocks).filter((b) => b.type !== "buffer" && !isFrozen(b) && localParts(b.start, tz).date >= from.date);
+  const future = (p: Plan) => p.days.flatMap((d) => d.blocks).filter((b) => b.type !== "buffer" && !isFrozen(b) && blockDay(b) >= from.date);
   const oldF = future(old);
   const newF = future(plan);
   const used = new Set<string>();

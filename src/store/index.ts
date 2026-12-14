@@ -16,6 +16,7 @@ import {
   type Settings,
   type Snapshot,
 } from "./repository";
+import { clearOutbox, readOutbox, resolveStartup, writeOutbox } from "./outbox";
 
 type Doc = Omit<PlanDocument, "schemaVersion">;
 
@@ -42,7 +43,7 @@ interface State {
   error: string | null;
 
   hydrate(): Promise<void>;
-  applyAuthSession(user: AuthUser, remoteProfile?: Snapshot | null): Promise<void>;
+  applyAuthSession(user: AuthUser, remoteProfile?: Snapshot | null, remoteUpdatedAt?: string | null): Promise<void>;
   setUser(user: AuthUser | null): void;
   signOut(): Promise<void>;
   setDraftRows(rows: DraftRow[], meta?: Partial<Snapshot["draft"]>): void;
@@ -92,6 +93,41 @@ function buildSnapshot(s: State): Snapshot {
 
 let lastPersistedJson = "";
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
+/** The server's updatedAt for the copy this device last loaded or saved. */
+let serverUpdatedAt: string | null = null;
+let pendingSave: { userId: string; snap: Snapshot; json: string } | null = null;
+
+/** Sends the pending change now. `keepalive` lets the request finish after the page closes. */
+async function flushSave(keepalive = false): Promise<void> {
+  clearTimeout(saveTimer);
+  saveTimer = undefined;
+  const p = pendingSave;
+  pendingSave = null;
+  if (!p || useApp.getState().user?.id !== p.userId) return;
+  void userScopedRepository(p.userId).save(p.snap);
+  useApp.setState({ syncStatus: "saving" });
+  try {
+    const updatedAt = await saveRemoteProfile(p.snap, { json: p.json, keepalive: keepalive && p.json.length < 60_000 });
+    if (useApp.getState().user?.id !== p.userId) return;
+    serverUpdatedAt = updatedAt;
+    // nothing newer since → the server has everything; otherwise the newer changes now sit on top of this save
+    if (lastPersistedJson === p.json) clearOutbox(p.userId);
+    else writeOutbox(p.userId, lastPersistedJson, updatedAt);
+    useApp.setState({ syncStatus: "saved", lastSyncedAt: updatedAt });
+  } catch {
+    // the unsaved copy stays in the outbox and is restored on the next load
+    if (useApp.getState().user?.id === p.userId) useApp.setState({ syncStatus: "error" });
+  }
+}
+
+/** Server copy + any changes this device hadn't saved yet (closed tab, offline, failed save). */
+function startupSnapshot(userId: string, remote: Snapshot | null, remoteUpdatedAt: string | null) {
+  serverUpdatedAt = remoteUpdatedAt;
+  const outbox = readOutbox(userId);
+  const r = resolveStartup(remote, remoteUpdatedAt, outbox);
+  if (outbox && !r.needsSave) clearOutbox(userId);
+  return r;
+}
 
 export const useApp = create<State>((set, get) => {
   const doc = (): Doc => {
@@ -173,9 +209,10 @@ export const useApp = create<State>((set, get) => {
         return;
       }
 
-      const localFallback = remote.profile ?? (await userScopedRepository(remote.user.id).load());
-      applySnapshot(localFallback);
-      lastPersistedJson = JSON.stringify(buildSnapshot(get()));
+      const start = startupSnapshot(remote.user.id, remote.profile, remote.updatedAt);
+      applySnapshot(start.snapshot ?? (await userScopedRepository(remote.user.id).load()));
+      // "" makes the save subscriber send the restored changes once hydrated
+      lastPersistedJson = start.needsSave ? "" : JSON.stringify(buildSnapshot(get()));
       set({
         user: remote.user,
         lastSyncedAt: remote.updatedAt,
@@ -184,20 +221,23 @@ export const useApp = create<State>((set, get) => {
       });
     },
 
-    async applyAuthSession(user, remoteProfile) {
+    async applyAuthSession(user, remoteProfile, remoteUpdatedAt) {
       let snap = remoteProfile ?? null;
+      let updatedAt = remoteUpdatedAt ?? null;
       if (!snap) {
         const fetched = await fetchRemoteProfile();
         if (fetched?.user.id === user.id) {
           snap = fetched.profile;
+          updatedAt = fetched.updatedAt;
         }
       }
-      applySnapshot(snap);
-      lastPersistedJson = JSON.stringify(buildSnapshot(get()));
+      const start = startupSnapshot(user.id, snap, updatedAt);
+      applySnapshot(start.snapshot);
+      lastPersistedJson = start.needsSave ? "" : JSON.stringify(buildSnapshot(get()));
       set({
         user,
         syncStatus: snap ? "saved" : "idle",
-        lastSyncedAt: new Date().toISOString(),
+        lastSyncedAt: updatedAt ?? new Date().toISOString(),
         hydrated: true,
       });
     },
@@ -207,9 +247,9 @@ export const useApp = create<State>((set, get) => {
     },
 
     async signOut() {
-      clearTimeout(saveTimer);
-      saveTimer = undefined;
+      await flushSave(); // don't drop the last change
       lastPersistedJson = "";
+      serverUpdatedAt = null;
       set({
         user: null,
         syncStatus: "idle",
@@ -258,11 +298,15 @@ export const useApp = create<State>((set, get) => {
       set({ generating: true, error: null });
       try {
         const s = get();
-        const profile = { ...s.profile, planStart: s.profile.planStart || todayIn(s.profile.timezone) };
+        // A start date left over from an earlier session would plan sessions in the past: never start before today.
+        const today = todayIn(s.profile.timezone);
+        const planStart = !s.profile.planStart || s.profile.planStart < today ? today : s.profile.planStart;
+        const profile = { ...s.profile, planStart };
         const now = nowIso(profile.timezone);
-        // Starting today: don't schedule sessions in the past; begin at the next quarter hour.
+        // Starting today: don't schedule sessions in the past; begin at the next quarter hour (late at night that
+        // leaves nothing today, which is right).
         const lp = localParts(now, profile.timezone);
-        const from = profile.planStart === lp.date && lp.minute < 1380 ? { date: lp.date, minute: Math.ceil((lp.minute + 1) / 15) * 15 } : undefined;
+        const from = profile.planStart === lp.date ? { date: lp.date, minute: Math.min(1440, Math.ceil((lp.minute + 1) / 15) * 15) } : undefined;
         const plan = await runGenerate({ profile, modules: s.modules, exams: s.exams, closedDates: s.closedDates, now, from });
         set({ plan, profile, checkIns: [], closedDates: s.closedDates, history: [{ at: nowIso(profile.timezone), summary: "Plan created" }], generating: false });
         return true;
@@ -334,7 +378,7 @@ export const useApp = create<State>((set, get) => {
   };
 });
 
-// persist (debounced) to user-scoped IndexedDB + database API after hydration
+// persist after hydration: outbox (localStorage, immediately), then debounced to IndexedDB + database API
 if (typeof window !== "undefined") {
   useApp.subscribe((s) => {
     if (!s.hydrated || !s.user) return;
@@ -343,22 +387,14 @@ if (typeof window !== "undefined") {
     if (json === lastPersistedJson) return;
     lastPersistedJson = json;
     const userId = s.user.id;
+    // synchronous, so even a reload in the next millisecond keeps the change
+    writeOutbox(userId, json, serverUpdatedAt);
+    pendingSave = { userId, snap, json };
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      if (useApp.getState().user?.id !== userId) return;
-      void userScopedRepository(userId).save(snap);
-      useApp.setState({ syncStatus: "saving" });
-      void saveRemoteProfile(snap)
-        .then((updatedAt) => {
-          if (useApp.getState().user?.id === userId) {
-            useApp.setState({ syncStatus: "saved", lastSyncedAt: updatedAt });
-          }
-        })
-        .catch(() => {
-          if (useApp.getState().user?.id === userId) {
-            useApp.setState({ syncStatus: "error" });
-          }
-        });
-    }, 350);
+    saveTimer = setTimeout(() => void flushSave(), 350);
   });
+  // closing, reloading or switching away from the tab: send the pending change now instead of waiting
+  const flushNow = () => { if (pendingSave) void flushSave(true); };
+  window.addEventListener("pagehide", flushNow);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushNow(); });
 }

@@ -53,7 +53,9 @@ export default function GeneratingPage() {
 
   useEffect(() => {
     if (!hydrated || !modules.length || generating) return;
-    if (autoKey.current === sig && plan) return;
+    // Once per set of inputs. Re-running after a failure would loop forever (generating flips back to false
+    // with plan still null); fixing the inputs changes `sig`, and leaving the page resets the key.
+    if (autoKey.current === sig) return;
     autoKey.current = sig;
     void generate();
   }, [hydrated, modules.length, generating, sig, plan, generate]);
@@ -72,7 +74,9 @@ export default function GeneratingPage() {
     );
   }
 
-  if (error && !plan) {
+  // Show the problem even when an older plan exists: that plan was built from different inputs, so showing it
+  // here would look like the new settings worked. (generate() clears `error` when it starts.)
+  if (error && !generating) {
     return (
       <OnboardingShell step={5}>
         <Card role="alert" className="space-y-3">

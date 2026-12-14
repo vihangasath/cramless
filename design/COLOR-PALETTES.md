@@ -153,26 +153,25 @@ destructive actions (reset plan, delete module) and true blockers (exam clash).
 
 ## 4. Module color scale (12 colors, shared)
 
-Assigned in order of exam date so neighbouring exams get contrasting hues. Always pair color with the module code
-text (color is never the only signal). Block fill = `color-mix(in oklab, var(--module-n) 14%, var(--surface))`.
+Shades of green, to match the forest-lime UI (2026-12-14; was a rainbow scale). Assigned in order of exam date;
+neighbouring indices alternate hue (forest / lime / emerald) and lightness so modules next to each other stay distinct.
+Because greens are close in hue, the module code text is required on every block (color is never the only signal).
+Block fill = `color-mix(in oklab, var(--module-n) 14%, var(--surface))`. Contrast is vs `--surface` (≥ 3:1 for UI).
 
 | # | Name | Light | Dark | vs surface (L/D) |
 |---|---|---|---|---|
-| 0 | Indigo | `#5B6CFF` | `#8C98FF` | 4.2 / 6.9 |
-| 1 | Teal | `#0D9488` | `#2DD4BF` | 3.7 / 9.7 |
-| 2 | Amber | `#D97706` | `#FBBF24` | 3.2 / 10.8 |
-| 3 | Rose | `#E11D48` | `#FB7185` | 4.7 / 6.7 |
-| 4 | Violet | `#7C3AED` | `#A78BFA` | 5.7 / 6.6 |
-| 5 | Sky | `#0284C7` | `#38BDF8` | 4.1 / 8.4 |
-| 6 | Lime | `#65A30D` | `#A3E635` | 3.1 / 12.0 |
-| 7 | Orange | `#EA580C` | `#FB923C` | 3.6 / 8.0 |
-| 8 | Fuchsia | `#C026D3` | `#E879F9` | 4.7 / 7.3 |
-| 9 | Emerald | `#059669` | `#34D399` | 3.8 / 9.4 |
-| 10 | Slate | `#475569` | `#94A3B8` | 7.6 / 7.0 |
-| 11 | Gold | `#A16207` | `#FACC15` | 4.9 / 11.8 |
-
-Colorblind notes: avoid putting Rose next to Emerald/Lime in the default assignment order (the order above already
-alternates warm/cool). Add the module code badge on every block and an icon per session type.
+| 0 | Forest | `#0F5132` | `#CDFF8C` | 8.7 / 13.5 |
+| 1 | Lime | `#5C8F0E` | `#34D399` | 3.6 / 8.0 |
+| 2 | Emerald | `#059669` | `#A3E635` | 3.5 / 10.3 |
+| 3 | Pine | `#166534` | `#4ADE80` | 6.6 / 8.9 |
+| 4 | Leaf | `#3F7D20` | `#6EE7B7` | 4.7 / 10.1 |
+| 5 | Sea green | `#0B7A6E` | `#BEF264` | 4.9 / 11.8 |
+| 6 | Moss | `#2F6B12` | `#22C55E` | 6.0 / 6.8 |
+| 7 | Clover | `#13803F` | `#5EEAD4` | 4.7 / 10.5 |
+| 8 | Olive | `#4D6B0B` | `#86EFAC` | 5.7 / 11.0 |
+| 9 | Jade | `#047857` | `#84CC16` | 5.1 / 7.8 |
+| 10 | Fern | `#1F5F3A` | `#A7F3D0` | 7.1 / 12.1 |
+| 11 | Mint | `#0E8A55` | `#D9F99D` | 4.1 / 13.2 |
 
 ## 5. Session-type visual language (palette-independent)
 

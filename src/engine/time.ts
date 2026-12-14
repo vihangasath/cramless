@@ -54,6 +54,11 @@ export function localParts(iso: string, tz: string): { date: string; minute: num
   return { date: local.toISOString().slice(0, 10), minute: local.getUTCHours() * 60 + local.getUTCMinutes() };
 }
 
+/** Minutes from local midnight of `date` to an ISO moment (1470 = 00:30 the next day). */
+export function minuteOn(iso: string, date: string, tz: string): number {
+  return Math.round((new Date(iso).getTime() - new Date(toIso(date, 0, tz)).getTime()) / 60000);
+}
+
 export const round15h = (hours: number): number => Math.round(hours * 4) / 4;
 
 /** Stable hash (FNV-1a) of any JSON-able value. */

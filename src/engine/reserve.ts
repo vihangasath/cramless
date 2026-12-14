@@ -38,7 +38,7 @@ export interface Reservation {
 }
 
 /** Tile `hu` half-units of one module into free intervals, starting no earlier than `earliest`. */
-export function tile(free: Interval[], hu: number, h: number, b: number, earliest: number, latestEnd = 1440): Interval[] {
+export function tile(free: Interval[], hu: number, h: number, b: number, earliest: number, latestEnd = Infinity): Interval[] {
   const out: Interval[] = [];
   let left = hu;
   for (const f of free) {
@@ -62,9 +62,16 @@ function cut(free: Interval[], placed: Interval[], b: number): Interval[] {
   return f;
 }
 
-export function reserve(days: DayInfo[], mods: ReserveModule[], h: number, b: number): Reservation {
+/** Replan: what frozen blocks already cover. Keys of revisionMin / morningReview are `${dayIdx}|${moduleId}`. */
+export interface ReserveDone {
+  usedMin: number[];
+  revisionMin: Map<string, number>;
+  morningReview: Set<string>;
+}
+
+export function reserve(days: DayInfo[], mods: ReserveModule[], h: number, b: number, done?: ReserveDone): Reservation {
   const free = days.map((d) => freeOf(d));
-  const usedMin = days.map(() => 0);
+  const usedMin = days.map((_, i) => done?.usedMin[i] ?? 0);
   const fixed: Fixed[] = [];
   const revDay = new Map<string, number | null>();
   const fullRevisionDays = new Set<number>();
@@ -94,12 +101,15 @@ export function reserve(days: DayInfo[], mods: ReserveModule[], h: number, b: nu
     const evening = day.exams.length > 0;
     const earliest = evening ? Math.max(...day.exams.map((e) => e.endMin)) + POST_EXAM_REST_MIN : 0;
     if (!evening) fullRevisionDays.add(rd);
-    const share = Math.floor((capMin(rd) * 0.9) / h / group.length);
+    // split what the day can really hold (cap and free time, e.g. after lectures) so every exam gets its share
+    const fits = packHU(free[rd].map((f) => ({ s: Math.max(f.s, earliest), e: f.e })).filter((f) => f.e > f.s), h, b);
+    const share = Math.floor(Math.min((capMin(rd) * 0.9) / h, fits) / group.length);
     for (const m of group) {
-      const wantH = Math.min(
+      const alreadyH = (done?.revisionMin.get(`${rd}|${m.moduleId}`) ?? 0) / 60;
+      const wantH = Math.max(0, Math.min(
         evening ? FINAL_REVISION_EVENING_MAX_HOURS : day.capH,
         Math.max(FINAL_REVISION_MIN_HOURS, m.needH * FINAL_REVISION_FRACTION),
-      );
+      ) - alreadyH);
       let hu = Math.min(Math.round((wantH * 60) / h), share);
       const room = Math.floor((capMin(rd) - usedMin[rd]) / h);
       hu = Math.max(0, Math.min(hu, room));
@@ -114,7 +124,7 @@ export function reserve(days: DayInfo[], mods: ReserveModule[], h: number, b: nu
   for (const m of mods) {
     if (m.exam.startMin < 12 * 60 || m.examDay < 0) continue;
     const d = m.examDay;
-    if (days[d].closed) continue;
+    if (days[d].closed || done?.morningReview.has(`${d}|${m.moduleId}`)) continue;
     const room = Math.floor((capMin(d) - usedMin[d]) / h);
     const hu = Math.min(Math.max(1, Math.round(75 / h)), room);
     if (hu < 1) continue;

@@ -27,6 +27,8 @@ All constants below live in `src/engine/constants.ts` so they can be tuned and t
 - Granularity: **15-minute slots**. Blocks are multiples of slots.
 - For each date from `profile.planStart` to the last exam date:
   - Day window = `[wakeTime + 30 min, sleepTime − 45 min]` (morning routine & wind-down protected).
+    A bedtime after midnight extends the day past 24:00: with 09:00–02:00 the window is 09:30–01:15 and a 00:30
+    session belongs to the evening before (stored as minute 1470 of that day; `studyParts()` maps a moment back).
   - Subtract meals, commitments, exam times, travel buffer around exams (60 min before, 30 min after).
   - Resulting free intervals = raw availability.
 - **Daily cap**:
@@ -239,7 +241,9 @@ replan(doc, now) →
   1. Apply check-ins: done[m] += planned minutes × completedFraction (by session type)
      - learn progress raises effective coverage: coverage' = coverage + 10 × learnDone / learnNeedAtStart
      - understanding ≤ 2 on a block → add a 30-min review of those topics (+ difficulty +1, capped)
-  2. Freeze: all blocks that ended before `now`, plus blocks marked `locked`
+  2. Freeze: all blocks that started before `now`, plus blocks that are `locked` or checked in — on any day,
+     including sessions checked in ahead of time. Frozen blocks still ahead are busy time with a 30-min break on
+     each side, count against their day's cap, and any final revision / morning review they cover isn't reserved again
   3. Recompute need from remaining work; rerun steps 4–10 from `now` (rounded up to next 15-min slot)
   4. Stability: prefer previous plan's module-per-day assignment for the next 24 h (penalty for moving);
      never move tomorrow's first block unless necessary

@@ -1,28 +1,23 @@
+import type { Metadata } from "next";
 import {
   BookOpen,
-  BookText,
-  Brain,
   CheckCircle2,
-  Code2,
   Flag,
   PencilLine,
   RotateCcw,
-  Shapes,
-  Sigma,
   Timer,
-  Wrench,
   XCircle,
   Zap,
 } from "lucide-react";
 import "@/styles/landing.css";
 import { site } from "@/config/site";
-import { BentoSection } from "@/components/landing/bento-section";
+import { buildHomeJsonLd } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
 import { FaqSection } from "@/components/landing/faq-section";
 import { HeroSection } from "@/components/landing/hero-visual";
 import { JourneySection } from "@/components/landing/journey-section";
 import {
   COMPARISON_ROWS,
-  MODULE_TYPES,
   PROBLEM_ITEMS,
   SESSION_COLLAGE,
   SOLUTION_ITEMS,
@@ -41,18 +36,16 @@ const SESSION_ICONS = {
   final: Flag,
 } as const;
 
-const MODULE_ICONS = {
-  theory: BookText,
-  math: Sigma,
-  programming: Code2,
-  mixed: Shapes,
-  memorization: Brain,
-  practical: Wrench,
-} as const;
+export const metadata: Metadata = {
+  title: site.title,
+  description: site.description,
+  alternates: { canonical: "/" },
+};
 
 export default function Home() {
   return (
     <div className="lb-landing">
+      <JsonLd data={buildHomeJsonLd()} />
       <LandingHeader />
 
       <main>
@@ -254,52 +247,7 @@ export default function Home() {
           </Reveal>
         </section>
 
-        <BentoSection />
-
         <RunwaySplitSection />
-
-        {/* Horizontal Module Types Strip */}
-        <section id="modules" className="bg-[var(--lb-white)] py-[var(--lb-section-pad)] transition-colors duration-300">
-          <Reveal className="lb-container mb-10 flex flex-wrap items-end justify-between gap-4">
-            <h2 className="lb-h2 text-[var(--lb-ink)]">Where {site.name} fits</h2>
-            <p className="lb-body max-w-[42ch] text-[var(--lb-muted)]">
-              Six calibrated module types adjust lecture time, practice ratio, and spaced review
-              frequency automatically.
-            </p>
-          </Reveal>
-
-          <div className="lb-strip-track">
-            {MODULE_TYPES.map((m) => {
-              const Icon = MODULE_ICONS[m.key];
-              const topBg =
-                m.tone === "accent"
-                  ? "bg-[#cdff8c]"
-                  : m.tone === "ink"
-                    ? "bg-[#082a1c]"
-                    : "bg-[var(--lb-subtle)]";
-              return (
-                <article key={m.key} className="lb-strip-card">
-                  <div className={`lb-strip-top ${topBg}`} />
-                  <div className="lb-strip-body">
-                    <div className="flex items-start justify-between gap-3">
-                      <span className="lb-strip-icon">
-                        <Icon size={22} strokeWidth={1.75} aria-hidden />
-                      </span>
-                      <span className="lb-mono rounded-full bg-[var(--lb-white)] px-2.5 py-1 text-[11px] font-medium text-[var(--lb-muted)]">
-                        {m.rates}
-                      </span>
-                    </div>
-                    <div className="mt-8">
-                      <h3 className="lb-h5 text-[var(--lb-ink)]">{m.name}</h3>
-                      <hr className="my-3 border-[var(--lb-subtle)]" />
-                      <p className="lb-caption text-[var(--lb-muted)]">{m.description}</p>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </section>
 
         {/* 3-Column Comparison Table */}
         <section id="compare" className="lb-comparison-section">

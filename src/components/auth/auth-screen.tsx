@@ -95,6 +95,7 @@ export function AuthScreen({ mode }: { mode: "login" | "register" }) {
         user?: AuthUser;
         hasPlan?: boolean;
         profile?: ProfileSnapshotPayload | null;
+        updatedAt?: string | null;
         message?: string;
       };
 
@@ -104,7 +105,7 @@ export function AuthScreen({ mode }: { mode: "login" | "register" }) {
         return;
       }
 
-      await applyAuthSession(json.user, json.profile ?? null);
+      await applyAuthSession(json.user, json.profile ?? null, json.updatedAt ?? null);
 
       const destination = nextRaw
         ? safeNextPath(nextRaw, json.hasPlan ? "/app" : "/start")

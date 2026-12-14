@@ -213,7 +213,7 @@ export function JourneySection() {
         <div className="mt-16 flex flex-col items-center text-center">
           <div className="flex flex-wrap justify-center gap-3">
             <WipeLink href="/start" label="Build my plan" variant="primary" />
-            <WipeLink href="#why-cramless" label="See engine stages" variant="outline" />
+            <WipeLink href="#example-plan" label="See a sample plan" variant="outline" />
           </div>
           <p className="lb-caption mt-3 text-[var(--lb-muted)]">
             One timetable. Transparent maths. Every block explained.

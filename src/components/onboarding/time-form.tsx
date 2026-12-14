@@ -1,7 +1,8 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
-import { hhmmToMin } from "@/engine/time";
+import { sleepMinute, studyWindow } from "@/engine/calendar";
+import { hhmmToMin, minToHHmm } from "@/engine/time";
 import type { BlockStyleT, Commitment, Profile } from "@/schemas";
 import { Button } from "@/components/ui/button";
 import { Field, inputClass } from "@/components/ui/field";
@@ -24,19 +25,29 @@ function DayPreview({ p }: { p: Profile }) {
   const seg = (s: number, e: number, cls: string, label: string) => (
     <div key={label + s} title={label} className={cn("absolute inset-y-0", cls)} style={{ left: pct(s), width: pct(Math.max(0, e - s)) }} />
   );
-  const wake = hhmmToMin(p.wakeTime), sleep = hhmmToMin(p.sleepTime);
+  // a bedtime after midnight wraps: the study window runs to 24:00 and on into the early morning
+  const wake = hhmmToMin(p.wakeTime), sleepAt = sleepMinute(p);
+  const win = studyWindow(p);
+  const tail = sleepAt - 1440; // > 0: bedtime is after midnight
+  const lateNote = tail > 0 ? " (after midnight)" : "";
   return (
     <div>
       <div
         className="relative h-5 overflow-hidden rounded-full bg-surface-2"
         role="img"
-        aria-label={`A typical day: sleep until ${p.wakeTime}, study window ${p.wakeTime} to ${p.sleepTime}`}
+        aria-label={`A typical day: awake ${p.wakeTime} to ${p.sleepTime}${lateNote}, sessions planned ${minToHHmm(win.s)} to ${minToHHmm(win.e % 1440)}`}
       >
-        {seg(0, wake, "bg-border", "Sleep")}
-        {seg(wake + 30, sleep - 45, "bg-primary opacity-60", "Study window")}
+        {tail > 0 ? seg(tail, wake, "bg-border", "Sleep") : seg(0, wake, "bg-border", "Sleep")}
+        {seg(win.s, Math.min(1440, win.e), "bg-primary opacity-60", "Study window")}
+        {win.e > 1440 && seg(0, win.e - 1440, "bg-primary opacity-60", "Study window (after midnight)")}
         {p.commitments.filter((c) => !c.date).map((c) => seg(hhmmToMin(c.start), hhmmToMin(c.end), "bg-accent", c.label))}
-        {seg(sleep, 1440, "bg-border", "Sleep")}
+        {tail <= 0 && seg(sleepAt, 1440, "bg-border", "Sleep")}
       </div>
+      <p className="mt-1 text-[13px] text-muted">
+        Sessions can run from <span className="numeric font-semibold text-text">{minToHHmm(win.s)}</span> to{" "}
+        <span className="numeric font-semibold text-text">{minToHHmm(win.e % 1440)}</span>
+        {win.e > 1440 ? " the next morning" : ""}, leaving time to wind down before bed.
+      </p>
       <p className="mt-1 flex flex-wrap gap-x-4 text-xs text-muted">
         <span>Sleep</span>
         <span><span className="text-primary">■</span> Study window</span>
@@ -63,7 +74,7 @@ export function TimeForm({ profile: p, onChange }: { profile: Profile; onChange:
           <Field label="Wake up">
             <input type="time" className={inputClass} value={p.wakeTime} onChange={(e) => onChange({ wakeTime: e.target.value })} />
           </Field>
-          <Field label="Sleep" hint="We always protect at least 7 hours.">
+          <Field label="Go to sleep" hint="After midnight is fine, like 01:30. We always protect at least 7 hours.">
             <input type="time" className={inputClass} value={p.sleepTime} onChange={(e) => onChange({ sleepTime: e.target.value })} />
           </Field>
         </div>

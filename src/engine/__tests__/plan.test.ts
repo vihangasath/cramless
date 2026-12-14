@@ -2,10 +2,11 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { generatePlan } from "../generate";
 import { checkInvariants, checkReplanFrozen } from "../invariants";
-import { replan } from "../replan";
-import { addDays, toIso } from "../time";
+import { applyCheckIns, replan } from "../replan";
+import { studyParts, studyWindow } from "../calendar";
+import { addDays, localParts, toIso } from "../time";
 import { fixtureInput } from "@/lib/fixture";
-import type { PlanDocument, StanceT } from "@/schemas";
+import type { CheckIn, PlanDocument, StanceT } from "@/schemas";
 import { baseProfile, exam, mod } from "./helpers";
 import type { EngineInput } from "../types";
 
@@ -26,9 +27,16 @@ const inputArb = fc
     normal: fc.integer({ min: 2, max: 12 }), crunchExtra: fc.integer({ min: 0, max: 2 }),
     style: fc.constantFrom("pomodoro-25-5", "deep-50-10", "ultradian-90-20" as const),
     chrono: fc.constantFrom("morning", "neutral", "evening" as const),
+    // early bird, night owl studying past midnight, a bit past midnight
+    hours: fc.constantFrom(["06:30", "23:00"], ["09:00", "02:00"], ["08:00", "00:30"]),
+    lectures: fc.boolean(), // weekday lectures push study into the evening / past midnight
   })
-  .map(({ n, mods, normal, crunchExtra, style, chrono }): EngineInput => {
-    const profile = baseProfile({ normalMaxHours: normal, crunchMaxHours: Math.min(13, normal + crunchExtra), blockStyle: style as never, chronotype: chrono as never });
+  .map(({ n, mods, normal, crunchExtra, style, chrono, hours, lectures }): EngineInput => {
+    const profile = baseProfile({
+      normalMaxHours: normal, crunchMaxHours: Math.min(13, normal + crunchExtra), blockStyle: style as never, chronotype: chrono as never,
+      wakeTime: hours[0], sleepTime: hours[1],
+      commitments: lectures ? [{ id: "lec", label: "Lectures", weekdays: [1, 2, 3, 4, 5], start: "09:00", end: "17:00" }] : [],
+    });
     const used = new Set<string>();
     const modules = [];
     const exams = [];
@@ -69,6 +77,63 @@ describe("engine invariants (property tests)", () => {
         return sum(b) + 3 >= sum(a); // allow rounding noise from placement
       }),
       { numRuns: 60 },
+    );
+  });
+});
+
+/** A random moment in the plan, random check-ins on past sessions and on a few future ones, maybe a sick day. */
+const replanArb = fc.record({
+  input: inputArb,
+  dayFrac: fc.double({ min: 0, max: 1, noNaN: true }),
+  minute: fc.integer({ min: 6 * 60, max: 26 * 60 }), // up to 02:00 the next morning
+  past: fc.array(fc.integer({ min: 0, max: 4 }), { minLength: 1, maxLength: 20 }), // 0 none · 1 done · 2 partial · 3 skipped · 4 done+low understanding
+  ahead: fc.array(fc.integer({ min: 0, max: 400 }), { maxLength: 4 }), // future sessions checked in early
+  sick: fc.boolean(),
+});
+
+describe("replan (property tests)", () => {
+  it("never moves frozen sessions, never breaks the rules, never duplicates a session", () => {
+    fc.assert(
+      fc.property(replanArb, ({ input, dayFrac, minute, past, ahead, sick }) => {
+        const plan = generatePlan(input);
+        if (!plan.days.length) return true;
+        const tz = input.profile.timezone;
+        const date = plan.days[Math.min(plan.days.length - 1, Math.floor(dayFrac * plan.days.length))].date;
+        const now = toIso(date, minute, tz);
+        const blocks = plan.days.flatMap((d) => d.blocks).filter((b) => b.type !== "buffer");
+        const checkIns: CheckIn[] = [];
+        blocks.filter((b) => b.end <= now).forEach((b, i) => {
+          const k = past[i % past.length];
+          if (k === 0) return;
+          const status = k === 3 ? "skipped" : k === 2 ? "partial" : "done";
+          checkIns.push({ blockId: b.id, at: now, status, completedFraction: k === 3 ? 0 : k === 2 ? 0.5 : 1, understanding: k === 4 ? 1 : undefined });
+        });
+        const future = blocks.filter((b) => b.start > now);
+        for (const [j, n] of ahead.entries()) {
+          if (!future.length) break;
+          const b = future[n % future.length];
+          if (!checkIns.some((c) => c.blockId === b.id)) checkIns.push({ blockId: b.id, at: now, status: j % 2 ? "skipped" : "done", completedFraction: j % 2 ? 0 : 1 });
+        }
+        const before = applyCheckIns(plan, checkIns);
+        const doc: PlanDocument = { schemaVersion: 1, profile: input.profile, modules: input.modules, exams: input.exams, plan: before, checkIns, closedDates: [], history: [] };
+        const { plan: next } = replan(doc, now, { closeToday: sick });
+
+        // the same `from` replan uses
+        const sp = studyParts(now, input.profile);
+        let from = { date: sp.date, minute: Math.ceil(sp.minute / 15) * 15 };
+        if (from.minute >= studyWindow(input.profile).e) from = { date: addDays(sp.date, 1), minute: 0 };
+        const problems = [
+          ...checkReplanFrozen(before, next, now),
+          ...checkInvariants({ ...input, now, from, closedDates: sick ? [localParts(now, tz).date] : [] }, next, { replan: true }),
+        ];
+        const ids = next.days.flatMap((d) => d.blocks.map((b) => b.id));
+        if (new Set(ids).size !== ids.length) problems.push({ rule: 0, message: "duplicate block id" });
+        const dates = next.days.map((d) => d.date);
+        if (new Set(dates).size !== dates.length || dates.some((d, i) => i > 0 && d < dates[i - 1])) problems.push({ rule: 0, message: "days out of order" });
+        if (problems.length) throw new Error(`${now}: ${JSON.stringify(problems.slice(0, 3))}`);
+        return true;
+      }),
+      { numRuns: 200, seed: process.env.SEED ? Number(process.env.SEED) : undefined },
     );
   });
 });

@@ -4,7 +4,7 @@ import { anthropicProvider } from "@/server/llm/anthropic";
 import { geminiProvider, GeminiProviderError } from "@/server/llm/gemini";
 import { configuredProvider, type ExtractInput } from "@/server/llm/provider";
 import { ExtractionFailure, extractWithRepair } from "@/server/extract";
-import { rateLimit } from "@/server/rate-limit";
+import { clientIp, rateLimit } from "@/server/rate-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -29,8 +29,7 @@ export async function POST(req: Request) {
   const which = configuredProvider();
   if (!which) return err(503, "not_configured", "Reading timetables isn't set up on this server yet. You can type your exams in instead.");
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip")?.trim() || "local";
-  const rl = rateLimit(`extract:${ip}`, [{ windowMs: 60_000, max: limits.extractPerMinute }, { windowMs: 86_400_000, max: limits.extractPerDay }]);
+  const rl = rateLimit(`extract:${clientIp(req)}`, [{ windowMs: 60_000, max: limits.extractPerMinute }, { windowMs: 86_400_000, max: limits.extractPerDay }]);
   if (!rl.ok) return NextResponse.json({ error: "rate_limited", message: "That's a lot of uploads — try again in a little while.", retryAfterSec: rl.retryAfterSec }, { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } });
 
   let input: ExtractInput;

@@ -25,7 +25,7 @@ export interface PlanRepository {
 
 const KEY_PREFIX = "cramless:snapshot:v1";
 
-function sanitizeSnapshot(raw: Snapshot | undefined): Snapshot | null {
+export function sanitizeSnapshot(raw: Snapshot | undefined): Snapshot | null {
   if (!raw || typeof raw !== "object" || raw.version !== 1) return null;
   if (raw.doc != null) {
     const parsed = PlanDocumentSchema.safeParse({ schemaVersion: 1, ...raw.doc });
@@ -103,11 +103,14 @@ export async function fetchRemoteProfile(): Promise<RemoteProfileResponse | null
   }
 }
 
-export async function saveRemoteProfile(s: Snapshot): Promise<string | null> {
+/** `json` is JSON.stringify(s) when the caller already has it. `keepalive` lets the request outlive the page
+ * (browsers cap keepalive bodies at 64 KB in total, so the caller only asks for it when the body is small). */
+export async function saveRemoteProfile(s: Snapshot, opts: { json?: string; keepalive?: boolean } = {}): Promise<string | null> {
   const res = await fetch("/api/profile", {
     method: "PUT",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(s),
+    body: opts.json ?? JSON.stringify(s),
+    keepalive: opts.keepalive,
   });
   if (!res.ok) throw new Error(`Save failed (${res.status})`);
   const json = (await res.json()) as { updatedAt?: string };
