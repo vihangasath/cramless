@@ -53,7 +53,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh bg-bg text-text lg:grid lg:grid-cols-[16rem_1fr]">
       {/* Dark Forest Sidebar matching LegacyBridge #082a1c anchor panels */}
       <aside className="no-print hidden bg-[var(--brand-ink,#082A1C)] text-white lg:block">
-        <div className="sticky top-0 flex h-dvh flex-col gap-2 p-5">
+        <div className="sticky top-0 flex h-dvh flex-col gap-2 p-5 pt-[calc(1.25rem+var(--safe-top))] pb-[calc(1.25rem+var(--safe-bottom))]">
           <Link href="/" className="mb-6 px-2 text-white no-underline">
             <BrandWordmark size={30} onDark />
           </Link>
@@ -117,9 +117,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <div className="pb-20 lg:pb-0">
+      <div className="pb-[calc(5rem+var(--safe-bottom))] lg:pb-0">
         {/* Compact mobile top bar with ThemeToggle & Sign out */}
-        <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-bg/95 px-4 backdrop-blur lg:hidden">
+        <header className="no-print sticky top-0 z-30 border-b border-border bg-bg/95 pt-safe backdrop-blur lg:hidden">
+          <div className="flex h-14 items-center justify-between px-4">
           <Link href="/" className="text-text no-underline">
             <BrandWordmark size={26} textClassName="text-[18px]" />
           </Link>
@@ -140,6 +141,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <LogOut size={15} aria-hidden />
             </button>
           </div>
+          </div>
         </header>
 
         <main className="mx-auto w-full max-w-[1200px] px-4 py-5 sm:px-8 sm:py-8">
@@ -148,7 +150,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Mobile Bottom Nav */}
-      <nav aria-label="Main" className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-border bg-bg/95 backdrop-blur lg:hidden">
+      <nav aria-label="Main" className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-border bg-bg/95 px-safe pb-safe backdrop-blur lg:hidden">
         {TABS.map(({ href, label, Icon }) => {
           const isOn = active(href);
           return (

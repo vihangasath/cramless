@@ -135,7 +135,7 @@ export function OnboardingShell({
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-text">
       {/* Sticky Header matching LegacyBridge navbar (same height, gutter, and logo size/position) */}
-      <header className="sticky top-0 z-40 border-b border-border bg-bg/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-border bg-bg/95 pt-safe backdrop-blur">
         <div className="flex h-16 w-full items-center justify-between gap-2 px-4 sm:px-6 md:h-20 md:gap-4 md:px-[clamp(16px,4.5vw,100px)]">
           <Link href="/" className="shrink-0 text-text no-underline">
             <BrandWordmark size={30} />
@@ -205,7 +205,7 @@ export function OnboardingShell({
       </main>
 
       {footer && (
-        <div className="sticky bottom-0 z-30 border-t border-border bg-bg/95 backdrop-blur">
+        <div className="sticky bottom-0 z-30 border-t border-border bg-bg/95 pb-safe backdrop-blur">
           <div
             className={cn(
               "mx-auto flex w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-6",

@@ -38,9 +38,9 @@ export default function FocusPage({ params }: { params: Promise<{ blockId: strin
   const finished = left <= 0;
   const brk = STYLE[style].b;
   return (
-    <main className="grid min-h-dvh place-items-center bg-[var(--brand-ink,#082A1C)] p-6 text-center text-white">
+    <main className="grid min-h-dvh place-items-center bg-[var(--brand-ink,#082A1C)] p-6 pt-[calc(5rem+var(--safe-top))] pb-[calc(1.5rem+var(--safe-bottom))] text-center text-white">
       <div className="w-full max-w-md space-y-6">
-        <Link href="/app" aria-label="Leave focus mode" className="fixed right-5 top-5 inline-flex size-11 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-[var(--brand-lime,#CDFF8C)] hover:text-[var(--brand-ink,#082A1C)] hover:border-transparent"><X size={20} /></Link>
+        <Link href="/app" aria-label="Leave focus mode" className="fixed right-[calc(1.25rem+var(--safe-right))] top-[calc(1.25rem+var(--safe-top))] inline-flex size-11 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-[var(--brand-lime,#CDFF8C)] hover:text-[var(--brand-ink,#082A1C)] hover:border-transparent"><X size={20} /></Link>
         <div>
           <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-[12px] font-semibold text-[var(--brand-lime,#CDFF8C)]">{SESSION_LABEL[block.type]}</span>
           <h1 className="mt-3 font-display text-2xl font-medium tracking-[-0.03em] text-white"><span aria-hidden className="mr-2 inline-block size-3 shrink-0 rounded-full align-middle" style={{ background: moduleVar(m) }} />{m?.name ?? "Flex time"}</h1>

@@ -374,8 +374,22 @@
   }
 }
 
+/* safe areas: the app draws edge-to-edge (viewport-fit=cover + translucent status bar), so anything pinned to a
+ * screen edge must clear the notch / Dynamic Island / camera cutout and the home indicator. All are 0 on desktop. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+@utility pt-safe { padding-top: var(--safe-top); }
+@utility pb-safe { padding-bottom: var(--safe-bottom); }
+@utility px-safe { padding-left: var(--safe-left); padding-right: var(--safe-right); }
+
 /* base */
 html { background: var(--bg); color: var(--text); }
+/* landscape phones: keep page content out of the side cutout */
+body { padding-left: var(--safe-left); padding-right: var(--safe-right); }
 body { font-family: var(--font-sans); font-size: 15px; line-height: 24px; -webkit-font-smoothing: antialiased; transition: background-color 260ms var(--ease-out), color 220ms ease; }
 :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .numeric { font-variant-numeric: tabular-nums; }
@@ -391,8 +405,8 @@ dialog.sheet { margin: 0; padding: 0; border: 1px solid var(--border); backgroun
 dialog.sheet::backdrop { background: rgb(0 0 0 / 0.45); }
 dialog.sheet[open] { animation: sheet-in var(--dur-base) var(--ease-out); }
 @keyframes sheet-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-@media (max-width: 639px) { dialog.sheet { inset: auto 0 0 0; width: 100%; max-height: 88dvh; border-radius: var(--radius-xl) var(--radius-xl) 0 0; } }
-@media (min-width: 640px) { dialog.sheet { inset: 0 0 0 auto; height: 100dvh; width: min(30rem, 100vw); border-radius: var(--radius-xl) 0 0 var(--radius-xl); }
+@media (max-width: 639px) { dialog.sheet { inset: auto 0 0 0; width: 100%; max-height: calc(88dvh - var(--safe-top)); padding-bottom: var(--safe-bottom); border-radius: var(--radius-xl) var(--radius-xl) 0 0; } }
+@media (min-width: 640px) { dialog.sheet { inset: 0 0 0 auto; height: 100dvh; width: min(30rem, 100vw); padding: var(--safe-top) var(--safe-right) var(--safe-bottom) 0; border-radius: var(--radius-xl) 0 0 var(--radius-xl); }
   dialog.sheet[open] { animation-name: sheet-in-side; } }
 @keyframes sheet-in-side { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
 [data-readable="true"] body { font-family: "Atkinson Hyperlegible", var(--font-sans); letter-spacing: 0.01em; }

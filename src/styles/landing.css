@@ -301,11 +301,26 @@
   position: sticky;
   top: 0;
   z-index: 50;
+  /* clear the notch / status bar when installed as an app (0 in a normal browser tab) */
+  padding-top: var(--safe-top, 0px);
+  background-color: var(--lb-header-bg);
   transition: transform 0.35s var(--lb-ease-tuck);
 }
 
 .lb-top-chrome.is-tucked {
   transform: translateY(-100%);
+}
+
+/* status-bar scrim: keeps page content from scrolling under the clock while the header is tucked (0 tall in a browser tab) */
+.lb-landing::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--safe-top, 0px);
+  background-color: var(--lb-header-bg);
+  backdrop-filter: blur(8px);
+  z-index: 51;
+  pointer-events: none;
 }
 
 .lb-announce {
